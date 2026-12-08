@@ -155,6 +155,28 @@
     });
   }
 
+  // 多音字单字朗读同音映射：避免系统 TTS 朗读单字时把多音字读成错误默认音（如“长大”的“长”读成 cháng）
+  const POLYPHONE_TTS_HOMOPHONE = {
+    cháng: '常', zhǎng: '掌', lè: '乐', yuè: '月', jué: '决', jiào: '叫',
+    hái: '孩', huán: '环', xíng: '形', háng: '航', zhòng: '众', chóng: '虫',
+    zháo: '着', zhuó: '浊', wèi: '位', wéi: '围', zhǐ: '止', zhī: '之',
+    dì: '弟', fā: '发', fà: '珐', shù: '树', shǔ: '鼠', méi: '梅', mò: '墨',
+    dōu: '兜', dū: '督', hǎo: '郝', hào: '浩', hé: '河', huó: '活',
+    zhǒng: '肿', gān: '甘', gàn: '赣', jiāo: '交', jiān: '坚', jiàn: '建',
+    kōng: '空', kòng: '控', xìng: '幸', xīng: '星', yīng: '婴', yìng: '硬',
+    piào: '票', piāo: '飘', zhāo: '招', cháo: '潮', qǔ: '取', qū: '区',
+    tiáo: '条', diào: '吊', jiàng: '酱', xiáng: '祥', zàng: '葬', lù: '录',
+    lòu: '漏', níng: '凝', nìng: '泞', xì: '戏', jì: '季', mó: '摩',
+    xuè: '血', xiě: '写', zhé: '哲', zhē: '遮', zhuǎn: '转', zhuàn: '赚',
+    chuán: '船', sì: '四', shì: '世', dǎo: '岛', dào: '到', jià: '架',
+    jiǎ: '甲', huá: '滑', huà: '画', chù: '处', chǔ: '楚', cān: '餐',
+    shēn: '深', tán: '坛', dàn: '淡', dāng: '当', dàng: '档', huǎng: '恍',
+    juàn: '倦', juǎn: '卷', quān: '圈', liàng: '亮', liáng: '凉', nán: '南',
+    qiáng: '墙', qiǎng: '抢', sǎn: '伞', shèng: '胜', chéng: '成',
+    tiāo: '挑', zhōng: '忠', zhǎo: '找', kàn: '看', kān: '刊', liǎo: '了',
+    zǐ: '紫',
+  };
+
   function speakText(text) {
     if (!('speechSynthesis' in window)) return;
     try {
@@ -164,6 +186,15 @@
       u.rate = 0.86;
       window.speechSynthesis.speak(u);
     } catch (_) {}
+  }
+
+  function speakChar(it) {
+    if (!it) return;
+    let text = it.char;
+    if (it.allPys && it.allPys.length > 1 && it.py && POLYPHONE_TTS_HOMOPHONE[it.py]) {
+      text = POLYPHONE_TTS_HOMOPHONE[it.py];
+    }
+    speakText(text);
   }
 
   // ----- Data Loading -----
@@ -556,11 +587,12 @@
     const an = state.pyAnalysis;
     const isAssemble = state.pyMode === 'assemble';
 
-    const wordCtxHtml = it.wordText
-      ? `<div class="word-context">词语：${Array.from(it.wordText)
-          .map((c) => (c === it.char ? `<strong>${c}</strong>` : c))
-          .join('')}</div>`
-      : '';
+    const wordCtxHtml =
+      it.wordText && Array.from(it.wordText).length > 1
+        ? `<div class="word-context"><button type="button" class="word-context-btn" id="speakWordBtn" title="点这里听整个词组">词语：${Array.from(it.wordText)
+            .map((c) => (c === it.char ? `<strong>${c}</strong>` : c))
+            .join('')} <span class="wc-icon">🔊</span></button></div>`
+        : '';
 
     const badges = [
       `<span class="tag-pill accent">${an.typeLabel}</span>`,
@@ -663,7 +695,11 @@
     `;
 
     // Bind top controls
-    $('speakBtn').addEventListener('click', () => speakText(it.wordText || it.char));
+    $('speakBtn').addEventListener('click', () => speakChar(it));
+    const speakWordBtn = $('speakWordBtn');
+    if (speakWordBtn) {
+      speakWordBtn.addEventListener('click', () => speakText(it.wordText));
+    }
     $('stageContainer').querySelectorAll('[data-pymode]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const m = btn.dataset.pymode;
@@ -789,7 +825,7 @@
       state.pySolved = true;
       markStageComplete('pinyin');
       soundGood();
-      speakText(it.wordText || it.char);
+      speakChar(it);
       fb.className = 'feedback-box good';
       let extra = '';
       if (an.jqxRule) extra = '（记住：j/q/x 后面 ü 摘帽写成 u）';
@@ -830,7 +866,7 @@
           state.pySolved = true;
           markStageComplete('pinyin');
           soundGood();
-          speakText(it.wordText || it.char);
+          speakChar(it);
           fb.className = 'feedback-box good';
           fb.textContent = `选对了！“${it.char}” 读 ${chosen}（${an.typeLabel}）。`;
           $('pyNextBtn').classList.remove('hidden');
@@ -976,7 +1012,7 @@
       </div>
     `;
 
-    $('bpSpeakBtn').addEventListener('click', () => speakText(it.wordText || it.char));
+    $('bpSpeakBtn').addEventListener('click', () => speakChar(it));
     $('bpBackBtn').addEventListener('click', () => goToStage(0));
     $('bpNextBtn').addEventListener('click', () => goToStage(2));
 
@@ -1152,7 +1188,7 @@
       </div>
     `;
 
-    $('bpSpeakBtn').addEventListener('click', () => speakText(it.wordText || it.char));
+    $('bpSpeakBtn').addEventListener('click', () => speakChar(it));
     $('bpBackBtn').addEventListener('click', () => goToStage(0));
 
     const play = () => {
