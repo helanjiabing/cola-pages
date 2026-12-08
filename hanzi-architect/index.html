@@ -1,128 +1,122 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>汉字建筑师</title>
-<style>
-:root{--bg:#f7f4ec;--card:#fffdf8;--ink:#27313b;--muted:#68717d;--line:#e5dcc9;--brand:#3f7c6b;--brand2:#f0b84f;--bad:#c75f5f;--good:#4f8f63;--soft:#eaf4ee;--shadow:0 14px 30px rgba(45,36,23,.10);--radius:22px}*{box-sizing:border-box}html,body{min-height:100%;margin:0}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",Arial,sans-serif;background:radial-gradient(circle at 20% 0,#fff9df 0,#f7f4ec 34%,#eef4ef 100%);color:var(--ink)}.app{max-width:1180px;margin:0 auto;padding:16px}.top{display:flex;gap:14px;align-items:center;justify-content:space-between;margin-bottom:14px}.logo{display:flex;gap:12px;align-items:center}.badge{width:52px;height:52px;border-radius:17px;background:linear-gradient(135deg,var(--brand),#78a997);display:grid;place-items:center;color:#fff;font-size:28px;box-shadow:var(--shadow)}h1{font-size:26px;margin:0}.sub{color:var(--muted);font-size:14px;margin-top:3px}.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 13px;color:var(--muted);box-shadow:var(--shadow);white-space:nowrap}.layout{display:grid;grid-template-columns:250px 1fr 290px;gap:16px}.card{background:rgba(255,253,248,.95);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}.nav button,.word button,.primary,.ghost{width:100%;border:0;border-radius:16px;padding:13px 14px;margin:6px 0;font-size:16px;text-align:left;cursor:pointer;background:#f3eee2;color:var(--ink)}.nav button.active,.primary{background:var(--brand);color:#fff}.ghost{background:#fff;border:1px solid var(--line);text-align:center}.word button{display:flex;justify-content:space-between;align-items:center;gap:8px}.word button.active{background:#fff2cc;border:2px solid var(--brand2)}.tiny{font-size:12px;color:var(--muted)}.stage-title{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:10px}.stage-title h2{margin:0;font-size:24px}.instruction{line-height:1.55;color:var(--muted);margin:5px 0 0}.big-char{font-size:100px;line-height:1;text-align:center;margin:4px 0}.pinyin{text-align:center;color:#315b50;font-size:20px;margin-top:-4px;font-weight:700}.parts{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.part{min-width:82px;height:68px;border-radius:18px;border:2px solid #d8ceb8;background:#fff;font-size:34px;display:grid;place-items:center;cursor:pointer;user-select:none}.part.selected{border-color:var(--brand);background:var(--soft);transform:translateY(-2px)}.slots{display:grid;gap:12px;margin:14px auto;max-width:560px}.slots.cols2{grid-template-columns:1fr 1fr}.slots.cols3{grid-template-columns:1fr 1fr 1fr}.slots.rows2,.slots.rows3{grid-template-columns:1fr}.slots.auto{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}.slot{height:106px;border:2px dashed #cfc3aa;border-radius:18px;background:#fffdf8;display:grid;place-items:center;font-size:44px;position:relative}.slot small{position:absolute;top:8px;left:10px;font-size:12px;color:var(--muted)}.slot.filled{border-style:solid;border-color:var(--brand);background:#f3fbf5}.feedback{margin-top:12px;padding:13px;border-radius:16px;background:#f3eee2;line-height:1.55}.feedback.good{background:#e7f3ea;color:#225a31}.feedback.bad{background:#fff0ee;color:#7a332e}.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.choice{border:2px solid var(--line);border-radius:18px;background:#fff;padding:12px;cursor:pointer}.choice.correct{border-color:var(--good);background:#ecf7ef}.choice.wrong{border-color:var(--bad);background:#fff0ee}.pybig{font-size:46px;text-align:center;font-weight:800;color:#315b50;margin:14px 0}.wordhint{text-align:center;color:var(--muted);font-size:18px}.mini-grid{height:140px;border:2px solid #ccbfa6;border-radius:12px;background:#fff;position:relative;margin-bottom:8px;overflow:hidden}.mini-grid:before,.mini-grid:after{content:"";position:absolute;background:#eadfca}.mini-grid:before{left:50%;top:0;width:1px;height:100%}.mini-grid:after{top:50%;left:0;height:1px;width:100%}.comp{position:absolute;border:2px solid #8fb6a8;background:#eaf4ee;border-radius:10px;display:grid;place-items:center;font-size:30px;font-weight:600}.gridbox{width:min(72vw,300px);height:min(72vw,300px);max-width:300px;max-height:300px;margin:4px auto 10px;background:#fff;border:3px solid #ccbfa6;position:relative}.gridbox:before,.gridbox:after{content:"";position:absolute;background:#e7ddca}.gridbox:before{left:50%;top:0;width:1px;height:100%}.gridbox:after{top:50%;left:0;height:1px;width:100%}.guide{position:absolute;inset:0;display:grid;place-items:center;font-size:195px;color:rgba(40,49,59,.13);pointer-events:none}.draw{position:absolute;inset:0;touch-action:none;width:100%;height:100%}.actions{display:flex;gap:10px;position:sticky;bottom:8px;background:rgba(255,253,248,.92);padding-top:8px}.actions button{text-align:center;margin:0}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:#f7f1e4;border-radius:15px;padding:12px}.bar{height:9px;background:#e3d7c2;border-radius:99px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--brand);width:0%}.parent input,.parent textarea{width:100%;border:1px solid var(--line);border-radius:13px;padding:12px;font-size:16px;background:#fff}.parent textarea{min-height:90px;resize:vertical}.tag{display:inline-block;border-radius:999px;background:#f4edda;padding:5px 9px;margin:4px 4px 0 0;color:#685c48;font-size:12px}.reward{display:flex;align-items:center;gap:10px;background:#fff8df;border-radius:16px;padding:12px;margin-top:12px}.tree{font-size:34px}.footer{margin-top:14px;color:var(--muted);font-size:13px;line-height:1.55}.setup{max-width:820px;margin:28px auto}.setup .card{padding:22px}.quick{display:flex;gap:8px;flex-wrap:wrap}.quick button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 11px;cursor:pointer}.hidden{display:none!important}@media(max-width:980px){.app{padding:12px}.layout{grid-template-columns:1fr}.top{display:block}.right{order:3}.choices{grid-template-columns:1fr}.stage-title{display:block}.pill{display:inline-block;margin-top:8px}.actions{bottom:0}}
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>汉字建筑师</title>
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-<div class="app">
-<header class="top"><div class="logo"><div class="badge">字</div><div><h1>汉字建筑师</h1><div class="sub">拼音是入口，结构是主线，书写是出口。</div></div></div><div class="pill" id="sessionPill">今日训练 0 / 0 · 建筑能量 0</div></header>
-<section class="setup" id="setup"><div class="card"><h2 style="margin-top:0">家长先设置今天练什么</h2><p class="instruction">建议一次 2–4 个字，或者一个词语。孩子如果“看拼音写词语”卡住，先别逼他默写，先走：拼音 → 选字/词 → 拆结构 → 摆结构 → 写。</p><div class="parent"><textarea id="setupWords" placeholder="输入字或词。例：明 林 休 好\n也可以：上课 跳高 游泳 树林"></textarea><button class="primary" onclick="startFromSetup()" style="text-align:center">生成今日任务</button><div class="quick" id="quickSets"></div><div class="feedback" id="setupFb">可用字库：<span id="setupTags"></span></div></div></div></section>
-<main class="layout hidden" id="main"><aside class="card"><div class="tiny">训练流程</div><nav class="nav" id="nav"></nav><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><div class="tiny">今日字</div><div class="word" id="wordList"></div></aside><section class="card" id="stage"></section><aside class="card right"><h3 style="margin-top:0">家长观察板</h3><div class="metrics"><div class="metric"><b id="mDone">0</b><div class="tiny">完成关卡</div><div class="bar"><i id="bDone"></i></div></div><div class="metric"><b id="mStruct">0%</b><div class="tiny">结构理解</div><div class="bar"><i id="bStruct"></i></div></div><div class="metric"><b id="mWrite">0%</b><div class="tiny">书写完成</div><div class="bar"><i id="bWrite"></i></div></div><div class="metric"><b id="mTime">0分</b><div class="tiny">建议不超过15分</div><div class="bar"><i id="bTime" style="background:var(--brand2)"></i></div></div></div><div class="reward"><div class="tree" id="rewardIcon">🏗️</div><div><b id="rewardTitle">正在打地基</b><div class="tiny" id="rewardText">每关只统计第一次完成，重复提交不刷进度。</div></div></div><div class="parent" style="margin-top:16px"><h3>家长设置</h3><div class="tiny">换一组后重置今日进度。未校对字可自由查部件，但不会假装自动拆字。</div><textarea id="parentWords" placeholder="例：上课 跳高 游泳"></textarea><button class="ghost" onclick="applyParentWords()">生成今日任务</button><div id="knownTags"></div></div><div class="footer"><b>判断：</b>拼音不要单独做成另一个强刺激软件。先融入这里，作为“写之前的读音入口”。如果以后发现他拼音本身系统性薄弱，再另开短训练。</div></aside></main>
-</div>
-<script>
-const DB={
-'明':{p:'míng',parts:['日','月'],s:'左右结构 · 左窄右宽',slots:['左：日，窄一点','右：月，留位置'],r:'日 + 月。左边别太宽，右边要站稳。',words:['明天','明亮']},
-'林':{p:'lín',parts:['木','木'],s:'左右结构 · 左右相近',slots:['左木','右木'],r:'两个木大小接近，中间别挤。',words:['树林','森林']},
-'森':{p:'sēn',parts:['木','木','木'],s:'品字结构 · 上小下稳',slots:['上：木','左下：木','右下：木'],r:'三个木像三角架，上面小，下面稳。',words:['森林']},
-'休':{p:'xiū',parts:['亻','木'],s:'左右结构 · 左窄右宽',slots:['左：亻，很窄','右：木，较宽'],r:'人字旁瘦一点，木占主要空间。',words:['休息']},
-'体':{p:'tǐ',parts:['亻','本'],s:'左右结构 · 左窄右宽',slots:['左：亻','右：本'],r:'亻站左边，本要写稳。',words:['身体','体育']},
-'你':{p:'nǐ',parts:['亻','尔'],s:'左右结构 · 左窄右宽',slots:['左：亻','右：尔'],r:'人字旁窄，右边尔上下要收住。',words:['你好']},
-'他':{p:'tā',parts:['亻','也'],s:'左右结构 · 左窄右宽',slots:['左：亻','右：也'],r:'亻窄，也的竖弯钩要稳。',words:['他们']},
-'们':{p:'men',parts:['亻','门'],s:'左右结构 · 左窄右宽',slots:['左：亻','右：门'],r:'人字旁窄，门框别塌。',words:['我们','他们']},
-'好':{p:'hǎo',parts:['女','子'],s:'左右结构 · 左右相近',slots:['左：女','右：子'],r:'女和子左右站好，别撞。',words:['好人','好学']},
-'妈':{p:'mā',parts:['女','马'],s:'左右结构 · 左窄右宽',slots:['左：女','右：马'],r:'女字旁收窄，马占右边。',words:['妈妈']},
-'江':{p:'jiāng',parts:['氵','工'],s:'左右结构 · 左窄右宽',slots:['左：氵，很窄','右：工，宽一些'],r:'三点水是窄边，右边工要有空间。',words:['江水']},
-'河':{p:'hé',parts:['氵','可'],s:'左右结构 · 左窄右宽',slots:['左：氵','右：可'],r:'三点水窄，可要有口的位置。',words:['小河','河水']},
-'海':{p:'hǎi',parts:['氵','每'],s:'左右结构 · 左窄右宽',slots:['左：氵','右：每'],r:'氵别占太宽，每的横画要稳。',words:['大海','海洋']},
-'洋':{p:'yáng',parts:['氵','羊'],s:'左右结构 · 左窄右宽',slots:['左：氵','右：羊'],r:'左水右羊，右边要宽。',words:['海洋']},
-'池':{p:'chí',parts:['氵','也'],s:'左右结构 · 左窄右宽',slots:['左：氵','右：也'],r:'水旁窄，也的钩要站稳。',words:['水池']},
-'清':{p:'qīng',parts:['氵','青'],s:'左右结构 · 左窄右宽',slots:['左：氵','右：青'],r:'氵窄，青的上下要对齐。',words:['清水','清早']},
-'游':{p:'yóu',parts:['氵','方','𠂉','子'],s:'左右结构 · 右边“斿”别漏件',slots:['左：氵','右上：方','右中：𠂉','右下：子'],r:'游不是“氵+方+子”这么粗糙：右边还有 𠂉 这一笔组，不能漏。',words:['游泳','游戏']},
-'泳':{p:'yǒng',parts:['氵','永'],s:'左右结构 · 左窄右宽',slots:['左：氵','右：永'],r:'三点水窄，永要舒展。',words:['游泳']},
-'草':{p:'cǎo',parts:['艹','早'],s:'上下结构 · 上扁下长',slots:['上：艹，扁一点','下：早，稳一点'],r:'草字头像屋顶，下面“早”撑住。',words:['小草','草地']},
-'花':{p:'huā',parts:['艹','化'],s:'上下结构 · 上扁下长',slots:['上：艹','下：化'],r:'艹像屋顶，下面化要站稳。',words:['花朵','小花']},
-'苗':{p:'miáo',parts:['艹','田'],s:'上下结构 · 上扁下方',slots:['上：艹','下：田'],r:'草头扁，田要方正。',words:['禾苗']},
-'蓝':{p:'lán',parts:['艹','监'],s:'上下结构 · 上扁下长',slots:['上：艹','下：监'],r:'上面草头小，下面别挤。',words:['蓝天']},
-'国':{p:'guó',parts:['囗','玉'],s:'全包围结构 · 外框包里面',slots:['外：囗','里：玉'],r:'外框像房子，里面的玉别贴墙。',words:['中国','国家']},
-'园':{p:'yuán',parts:['囗','元'],s:'全包围结构 · 外框包里面',slots:['外：囗','里：元'],r:'外框别关太死，里面元居中。',words:['公园']},
-'回':{p:'huí',parts:['囗','口'],s:'全包围结构 · 大口包小口',slots:['外：囗','里：口'],r:'里面小口别贴墙。',words:['回来']},
-'课':{p:'kè',parts:['讠','果'],s:'左右结构 · 左窄右宽',slots:['左：讠，很窄','右：果，占主要空间'],r:'言字旁窄，果要写稳。',words:['上课','课文']},
-'语':{p:'yǔ',parts:['讠','吾'],s:'左右结构 · 左窄右宽',slots:['左：讠','右：吾'],r:'讠窄，右边吾别写散。',words:['语文','语言']},
-'说':{p:'shuō',parts:['讠','兑'],s:'左右结构 · 左窄右宽',slots:['左：讠','右：兑'],r:'言字旁窄，兑上下对齐。',words:['说话']},
-'话':{p:'huà',parts:['讠','舌'],s:'左右结构 · 左窄右宽',slots:['左：讠','右：舌'],r:'讠窄，舌的口要稳。',words:['说话']},
-'读':{p:'dú',parts:['讠','卖'],s:'左右结构 · 左窄右宽',slots:['左：讠','右：卖'],r:'言字旁窄，右边不要散。',words:['读书']},
-'跳':{p:'tiào',parts:['足','兆'],s:'左右结构 · 左窄右宽',slots:['左：足，窄','右：兆，宽'],r:'足字旁收窄，右边兆别被挤。',words:['跳高','跳远']},
-'跑':{p:'pǎo',parts:['足','包'],s:'左右结构 · 左窄右宽',slots:['左：足','右：包'],r:'足字旁窄，包要圆稳。',words:['跑步']},
-'路':{p:'lù',parts:['足','各'],s:'左右结构 · 左窄右宽',slots:['左：足','右：各'],r:'足字旁窄，各要稳。',words:['马路']},
-'慢':{p:'màn',parts:['忄','曼'],s:'左右结构 · 左窄右宽',slots:['左：忄','右：曼'],r:'竖心旁很窄，右边曼层次要清楚。',words:['慢慢','快慢']},
-'快':{p:'kuài',parts:['忄','夬'],s:'左右结构 · 左窄右宽',slots:['左：忄','右：夬'],r:'竖心旁窄，右边夬撇捺打开。',words:['快乐','快慢']},
-'情':{p:'qíng',parts:['忄','青'],s:'左右结构 · 左窄右宽',slots:['左：忄','右：青'],r:'忄窄，青上下别散。',words:['心情']},
-'校':{p:'xiào',parts:['木','交'],s:'左右结构 · 左窄右宽',slots:['左：木','右：交'],r:'木字旁窄，交要站在右边中心。',words:['学校','校门']},
-'树':{p:'shù',parts:['木','又','寸'],s:'左中右结构 · 三部分都瘦',slots:['左：木','中：又','右：寸'],r:'左中右三间房，别让中间挤没。',words:['树林','大树']},
-'村':{p:'cūn',parts:['木','寸'],s:'左右结构 · 左窄右宽',slots:['左：木','右：寸'],r:'木字旁窄，寸要稳。',words:['村子','乡村']},
-'桥':{p:'qiáo',parts:['木','乔'],s:'左右结构 · 左窄右宽',slots:['左：木','右：乔'],r:'木字旁窄，乔要舒展。',words:['小桥']},
-'机':{p:'jī',parts:['木','几'],s:'左右结构 · 左窄右宽',slots:['左：木','右：几'],r:'木旁窄，几的脚站稳。',words:['飞机']},
-'想':{p:'xiǎng',parts:['相','心'],s:'上下结构 · 上大下小',slots:['上：相，占上半','下：心，托住'],r:'上面相别压到底，下面心要留空间。',words:['想法','我想']},
-'您':{p:'nín',parts:['你','心'],s:'上下结构 · 上大下小',slots:['上：你','下：心'],r:'上面站稳，下面心托住。',words:['您好']},
-'意':{p:'yì',parts:['音','心'],s:'上下结构 · 上大下小',slots:['上：音','下：心'],r:'音在上，心在下托住。',words:['意思']},
-'时':{p:'shí',parts:['日','寸'],s:'左右结构 · 左窄右宽',slots:['左：日','右：寸'],r:'日窄一点，寸要舒展。',words:['时间','小时']},
-'间':{p:'jiān',parts:['门','日'],s:'半包围结构 · 门包日',slots:['外：门','里：日'],r:'门框包住日，里面别贴边。',words:['时间','中间']},
-'早':{p:'zǎo',parts:['日','十'],s:'上下结构 · 上小下稳',slots:['上：日','下：十'],r:'日坐上面，十撑下面。',words:['早上']},
-'星':{p:'xīng',parts:['日','生'],s:'上下结构 · 上小下长',slots:['上：日','下：生'],r:'日别太大，生要稳。',words:['星星']},
-'看':{p:'kàn',parts:['手','目'],s:'上下结构 · 上斜下稳',slots:['上：手的变形','下：目'],r:'上面像手搭在眼睛上，下面目要稳。',words:['看见','看书']},
-'着':{p:'zhe',parts:['羊','目'],s:'上下结构 · 上收下稳',slots:['上：羊的变形','下：目'],r:'上面收住，下面目要稳。',words:['看着']},
-'见':{p:'jiàn',parts:['冂','儿'],s:'上下结构 · 上框下腿',slots:['上：框','下：儿'],r:'上面框别太大，下面两脚站稳。',words:['看见','见面']},
-'贝':{p:'bèi',parts:['冂','人'],s:'上下结构 · 上框下脚',slots:['上：冂','下：人'],r:'框别歪，下面两脚站稳。',words:['宝贝']},
-'书':{p:'shū',parts:['横折','竖','点'],s:'独体字 · 中线稳定',slots:['折画','中竖','点'],r:'先看中线，竖不能乱歪。',words:['看书','书本']},
-'本':{p:'běn',parts:['木','一'],s:'独体字 · 横在下部',slots:['木','下横'],r:'木的重心要稳，下面一横别太低。',words:['书本','本子']},
-'子':{p:'zǐ',parts:['了','一'],s:'独体字 · 横托住',slots:['上：了','下：横'],r:'弯钩在中间，横托住。',words:['孩子','本子']},
-'孩':{p:'hái',parts:['子','亥'],s:'左右结构 · 左窄右宽',slots:['左：子','右：亥'],r:'子字旁窄，右边亥别散。',words:['孩子']},
-'字':{p:'zì',parts:['宀','子'],s:'上下结构 · 上盖下身',slots:['上：宀','下：子'],r:'宝盖头盖住子，别压扁。',words:['汉字']},
-'学':{p:'xué',parts:['⺍','冖','子'],s:'上下结构 · 上中下',slots:['上：⺍','中：冖','下：子'],r:'上中下三层，下面子托住。',words:['学校','学习']},
-'步':{p:'bù',parts:['止','少'],s:'上下结构 · 上稳下短',slots:['上：止','下：少'],r:'上面止站稳，下面别拖太长。',words:['跑步']},
-'高':{p:'gāo',parts:['亠','口','冋'],s:'上下结构 · 中轴对齐',slots:['上：点横','中：口','下：框'],r:'三层楼，中轴要对齐。',words:['跳高','高兴']},
-'兴':{p:'xìng',parts:['小点','一','八'],s:'上下结构 · 上收下展',slots:['上：点','中：横','下：八'],r:'上面收住，下面八展开。',words:['高兴']},
-'亮':{p:'liàng',parts:['亠','口','几'],s:'上下结构 · 上中下',slots:['上：亠','中：口','下：几'],r:'三层不要挤，下面几托住。',words:['明亮']},
-'家':{p:'jiā',parts:['宀','豕'],s:'上下结构 · 上盖下身',slots:['上：宀','下：豕'],r:'宝盖头像屋顶，下面别顶到屋顶。',words:['家里','国家']},
-'安':{p:'ān',parts:['宀','女'],s:'上下结构 · 上盖下身',slots:['上：宀','下：女'],r:'宝盖头别太大，女在下面站稳。',words:['安全']},
-'宝':{p:'bǎo',parts:['宀','玉'],s:'上下结构 · 上盖下身',slots:['上：宀','下：玉'],r:'宝盖头盖住玉，里面别贴边。',words:['宝贝']},
-'作':{p:'zuò',parts:['亻','乍'],s:'左右结构 · 左窄右宽',slots:['左：亻','右：乍'],r:'人字旁窄，右边乍横画要清楚。',words:['作业']},
-'做':{p:'zuò',parts:['亻','故'],s:'左右结构 · 左窄右宽',slots:['左：亻','右：故'],r:'亻窄，右边故别散。',words:['做作业']},
-'业':{p:'yè',parts:['竖','点撇','一'],s:'独体字 · 下横托底',slots:['中间竖','两边点撇','底横'],r:'底横托住，上面别散。',words:['作业']},
-'文':{p:'wén',parts:['亠','乂'],s:'上下结构 · 上小下展',slots:['上：点横','下：撇捺展开'],r:'上面小，下面撇捺打开。',words:['语文','课文']},
-'天':{p:'tiān',parts:['一','大'],s:'上下结构 · 上横下大',slots:['上：横','下：大'],r:'上横短一点，下面大站稳。',words:['天空','今天']},
-'大':{p:'dà',parts:['一','人'],s:'独体字 · 撇捺展开',slots:['横','撇捺'],r:'撇捺打开，重心在中间。',words:['大人','大海']},
-'小':{p:'xiǎo',parts:['竖钩','点','点'],s:'独体字 · 中线稳定',slots:['中：竖钩','左点','右点'],r:'竖钩在中间，两点别飞。',words:['小河','小草']},
-'上':{p:'shàng',parts:['卜','一'],s:'独体字 · 横托底',slots:['上部','下横'],r:'竖在中线，下横托住。',words:['上课','早上']},
-'下':{p:'xià',parts:['一','卜'],s:'独体字 · 横盖下',slots:['上横','下部'],r:'横在上面，竖点别歪。',words:['下课']},
-'中':{p:'zhōng',parts:['口','丨'],s:'独体字 · 中线穿过',slots:['口','中竖'],r:'竖要穿中间，口别歪。',words:['中国','中间']},
-'心':{p:'xīn',parts:['卧钩','点','点'],s:'独体字 · 点画分散但有心',slots:['卧钩','左点','右点'],r:'卧钩托住，点别乱飞。',words:['心情']},
-'口':{p:'kǒu',parts:['竖','横折','横'],s:'独体字 · 方框稳定',slots:['左竖','横折','底横'],r:'口要方，不要扁塌。',words:['口语']},
-'日':{p:'rì',parts:['口','一'],s:'独体字 · 框内一横',slots:['外框','中横'],r:'外框直，中横别贴边。',words:['日子']},
-'月':{p:'yuè',parts:['撇','横折钩','二'],s:'独体字 · 瘦长',slots:['外形','里面两横'],r:'月要瘦长，里面两横均匀。',words:['月亮']},
-'火':{p:'huǒ',parts:['点','撇','人'],s:'独体字 · 中心展开',slots:['上点撇','下撇捺'],r:'两边展开，重心别倒。',words:['火山']},
-'山':{p:'shān',parts:['凵','丨'],s:'独体字 · 中竖高',slots:['底框','中竖'],r:'中竖高，底部稳。',words:['大山']},
-'田':{p:'tián',parts:['口','十'],s:'独体字 · 框中十',slots:['外框','中间十'],r:'外框方，中间十居中。',words:['田地']},
-'男':{p:'nán',parts:['田','力'],s:'上下结构 · 上方下稳',slots:['上：田','下：力'],r:'田在上，力在下托住。',words:['男孩']},
-'力':{p:'lì',parts:['横折钩','撇'],s:'独体字 · 斜中有稳',slots:['横折钩','撇'],r:'钩要稳，撇别太长。',words:['力气']},
-'鸟':{p:'niǎo',parts:['勹','丶','横'],s:'独体字 · 上收下稳',slots:['上部','点','底横'],r:'上面收，底横托住。',words:['小鸟']},
-'鸡':{p:'jī',parts:['又','鸟'],s:'左右结构 · 左窄右宽',slots:['左：又','右：鸟'],r:'又小一点，鸟站右边。',words:['小鸡']},
-'鸭':{p:'yā',parts:['甲','鸟'],s:'左右结构 · 左右相近',slots:['左：甲','右：鸟'],r:'左右都要站稳，鸟别挤。',words:['鸭子']},
-'鸳':{p:'yuān',parts:['夗','鸟'],s:'上下结构 · 上收下稳',slots:['上：夗','下：鸟'],r:'上面夗收住，下面鸟托住。',words:['鸳鸯']},
-'鸯':{p:'yāng',parts:['央','鸟'],s:'上下结构 · 上收下稳',slots:['上：央','下：鸟'],r:'上面央别压扁，下面鸟要稳。',words:['鸳鸯']},
-'马':{p:'mǎ',parts:['横折','竖折折钩','一'],s:'独体字 · 下横托底',slots:['上折','主钩','底横'],r:'钩要稳，底横别丢。',words:['小马']},
-'鱼':{p:'yú',parts:['⺈','田','一'],s:'上下结构 · 上中下',slots:['上：⺈','中：田','下：横'],r:'上中下对齐，底横托住。',words:['小鱼']},
-'猫':{p:'māo',parts:['犭','苗'],s:'左右结构 · 左窄右宽',slots:['左：犭','右：苗'],r:'反犬旁窄，苗站右边。',words:['小猫']},
-'狗':{p:'gǒu',parts:['犭','句'],s:'左右结构 · 左窄右宽',slots:['左：犭','右：句'],r:'犭窄，句的口别丢。',words:['小狗']},
-'和':{p:'hé',parts:['禾','口'],s:'左右结构 · 左右相近',slots:['左：禾','右：口'],r:'禾和口左右站好。',words:['我和你']},
-'秋':{p:'qiū',parts:['禾','火'],s:'左右结构 · 左窄右宽',slots:['左：禾','右：火'],r:'禾窄，火要展开。',words:['秋天']}
-};
-const sets={'课本常见':'上课 语文 学校 作业 看书 学习','动作词':'跳高 跑步 游泳 慢慢 说话','自然词':'树林 小河 大海 海洋 草地 小鸟 小鱼','动物词':'鸳鸯 小猫 小狗 小鸡 鸭子','基础字':'明 林 休 好 江 草 国 中 上 下 大 小'};
-const steps=[['pinyin','拼音选择'],['split','拆字工厂'],['place','搭字图纸'],['memory','看一眼再搭'],['write','描写一遍']];
-let items=[],words=[],current=0,step=0,selected=[],slotFill=[],drawing=false,last=null,points=[],optionCache={};let stats={done:0,struct:0,write:0,energy:0,start:Date.now(),completed:new Set()};
-function $(id){return document.getElementById(id)}function d(){return DB[words[current]]}function uniq(a){return [...new Set(a)]}function parseWords(v){let chars=v.replace(/[，,、\s]+/g,'').split('').filter(ch=>DB[ch]);return uniq(chars)}function itemForWord(w){let found=items.find(it=>it.chars.includes(w));return found||{text:w,chars:[w]}}function init(){renderSetup();updateMetrics()}function renderSetup(){let tags=Object.keys(DB).map(w=>`<span class="tag">${w} ${DB[w].p}</span>`).join('');$('setupTags').innerHTML=tags;let q=Object.entries(sets).map(([k,v])=>`<button onclick="$('setupWords').value='${v}'">${k}</button>`).join('');$('quickSets').innerHTML=q}function startFromSetup(){let raw=$('setupWords').value.trim()||'上课 语文 学校';startTraining(raw)}function startTraining(raw){let tokens=raw.split(/[，,、\s]+/).filter(Boolean);items=tokens.map(t=>({text:t,chars:parseWords(t)})).filter(it=>it.chars.length);words=uniq(items.flatMap(it=>it.chars)).slice(0,8);let unknown=raw.replace(/[，,、\s]+/g,'').split('').filter(ch=>!DB[ch]);if(!words.length){$('setupFb').className='feedback bad';$('setupFb').innerHTML='这些字还没有拆字数据。先用快捷词组，或输入：'+Object.keys(DB).join('、');return}if(unknown.length){$('setupFb').className='feedback bad';$('setupFb').innerHTML='已跳过未入库字：'+uniq(unknown).join('、')+'。这些字先不做自动拆解，避免假拆。'}current=0;step=0;selected=[];slotFill=[];points=[];optionCache={};stats={done:0,struct:0,write:0,energy:0,start:Date.now(),completed:new Set()};$('setup').classList.add('hidden');$('main').classList.remove('hidden');$('parentWords').value=raw;render()}function render(){renderNav();renderWords();renderTags();updateMetrics();let w=words[current],data=d();let map={pinyin:pinyinHTML,split:splitHTML,place:placeHTML,memory:memoryHTML,write:writeHTML};$('stage').innerHTML=map[steps[step][0]](w,data);if(steps[step][0]==='write')setTimeout(setupCanvas,0)}function renderNav(){$('nav').innerHTML=steps.map((s,i)=>`<button class="${i===step?'active':''}" onclick="goStep(${i})">${i+1}. ${s[1]}</button>`).join('')}function renderWords(){$('wordList').innerHTML=words.map((w,i)=>`<button class="${i===current?'active':''}" onclick="current=${i};step=0;selected=[];slotFill=[];points=[];render()"><span style="font-size:26px">${w}</span><span class="tiny">${DB[w].p}<br>${DB[w].s}</span></button>`).join('')}function renderTags(){let el=$('knownTags');if(el)el.innerHTML=Object.keys(DB).map(w=>`<span class="tag">${w}:${DB[w].parts.join('+')}</span>`).join('')}function goStep(i){step=i;selected=[];slotFill=[];points=[];render()}function shuffle(a){let x=[...a];for(let i=x.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}function completeOnce(kind,sa=0,wa=0){let key=`${words[current]}-${kind}`;if(!stats.completed.has(key)){stats.completed.add(key);stats.done++;stats.energy++;stats.struct+=sa;stats.write+=wa;updateMetrics();return true}updateMetrics();return false}function advance(){if(step<steps.length-1){step++}else if(current<words.length-1){current++;step=0}else{showDone();return}selected=[];slotFill=[];points=[];render()}function header(w,data,title,txt){let it=itemForWord(w);return `<div class="stage-title"><div><h2>${title}：${w}</h2><p class="instruction">${txt}</p></div><div class="pill">${data.s}</div></div><div class="pinyin">${data.p}${it.text.length>1?' · 词语：'+it.text:''}</div>`}
-function pinyinHTML(w,data){let readings=uniq(Object.values(DB).map(x=>x.p)).filter(p=>p!==data.p);let opts=shuffle(shuffle(readings).slice(0,3).concat(data.p));let it=itemForWord(w);return header(w,data,'拼音选择','先看字，再选正确读音。选项都来自真实拼音，不编 q、w、er 这种假组合。')+`<div class="big-char">${w}</div><div class="wordhint">${it.text.length>1?'词语：'+it.text:'提示：'+(data.words[0]||w)}</div><div class="choices">${opts.map(py=>`<div class="choice" onclick="choosePy(this,'${py}','${data.p}','${w}')"><div class="pybig" style="font-size:36px;margin:6px 0">${py}</div></div>`).join('')}</div><div id="fb" class="feedback">选出“${w}”的正确读音。</div>`}function choosePy(el,py,correct,w){let ok=py===correct;document.querySelectorAll('.choice').forEach(c=>c.classList.remove('correct','wrong'));el.classList.add(ok?'correct':'wrong');$('fb').className='feedback '+(ok?'good':'bad');$('fb').innerHTML=ok?`对。${w} 读 ${correct}。下一步拆字形。<br><button class="ghost" onclick="advance()">去拆字</button>`:`这个读音不对。这里练的是“看字认音”，不是猜。`;if(ok)completeOnce('pinyin',8,0)}
-function getSplitOptions(w,data){if(!optionCache[w]){let allParts=uniq(Object.values(DB).flatMap(x=>x.parts));let dis=allParts.filter(x=>!data.parts.includes(x));let need=uniq(data.parts);optionCache[w]=shuffle([...need,...shuffle(dis).slice(0,Math.max(4,8-need.length))]).slice(0,9)}return optionCache[w]}function splitHTML(w,data){let opts=getSplitOptions(w,data);return header(w,data,'拆字工厂','选组成这个字的零件。别按位置背答案，位置会乱。')+`<div class="big-char">${w}</div><div class="parts">${opts.map(p=>`<div class="part ${selected.includes(p)?'selected':''}" onclick="togglePart('${p}')">${p}</div>`).join('')}</div><div id="fb" class="feedback">请选择组成“${w}”的部件：${uniq(data.parts).length} 种。</div><div class="actions"><button class="primary" onclick="checkSplit()">检查拆字</button></div>`}function togglePart(p){selected.includes(p)?selected=selected.filter(x=>x!==p):selected.push(p);render()}function checkSplit(){let data=d(),need=uniq(data.parts);let ok=need.every(p=>selected.includes(p))&&selected.length===need.length;$('fb').className='feedback '+(ok?'good':'bad');$('fb').innerHTML=ok?`对。${words[current]} = ${data.parts.join(' + ')}。<br><button class="ghost" onclick="advance()">下一关</button>`:`不对。提示：${data.s}`;if(ok)completeOnce('split',16,0)}
-function placeHTML(w,data){slotFill=slotFill.length?slotFill:new Array(data.parts.length).fill('');let cls=data.parts.length>3?'auto':(data.parts.length===3?(data.s.includes('左中右')?'cols3':'rows3'):(data.s.includes('上下')||data.s.includes('包围')?'rows2':'cols2'));return header(w,data,'搭字图纸','先摆部件。这里练间架结构，不练手速。')+`<div class="slots ${cls}">${data.slots.map((s,i)=>`<div class="slot ${slotFill[i]?'filled':''}" onclick="fillSlot(${i})"><small>${s}</small>${slotFill[i]||'+'}</div>`).join('')}</div><div class="parts">${data.parts.map(p=>`<div class="part ${selected[0]===p?'selected':''}" onclick="selected=['${p}'];render()">${p}</div>`).join('')}</div><div id="fb" class="feedback">先点一个部件，再点格子。${data.r}</div><div class="actions"><button class="primary" onclick="checkPlace()">检查结构</button></div>`}function fillSlot(i){if(selected[0]){slotFill[i]=selected[0];selected=[];render()}}function checkPlace(){let data=d();let ok=data.parts.every((p,i)=>slotFill[i]===p);$('fb').className='feedback '+(ok?'good':'bad');$('fb').innerHTML=ok?`结构对了。${data.r}<br><button class="ghost" onclick="advance()">下一关</button>`:`位置还乱。图纸是：${data.slots.join('；')}`;if(ok)completeOnce('place',20,0)}
-function memoryHTML(w,data){return header(w,data,'看一眼再搭','训练“会读但写不出”。看 3 秒后遮住。')+`<div class="big-char" id="flash">${w}</div><div class="feedback" id="fb">记住：${data.parts.join(' + ')}；${data.s}。</div><div class="actions"><button class="primary" onclick="hideFlash()">遮住，开始回忆</button><button class="ghost" onclick="advance()">直接去书写</button></div>`}function hideFlash(){$('flash').style.visibility='hidden';$('fb').className='feedback good';$('fb').innerHTML=`现在说出：${d().slots.join('；')}<br><button class="ghost" onclick="advance()">进入书写</button>`;completeOnce('memory',12,0)}
-function writeHTML(w,data){return header(w,data,'描写一遍','写前先说结构。书写区不要太大，按钮固定在下面。')+`<div class="gridbox"><div class="guide">${w}</div><canvas class="draw" id="canvas" width="600" height="600"></canvas></div><div class="feedback" id="fb">写前先说：${data.parts.join(' + ')}；${data.r}</div><div class="actions"><button class="ghost" onclick="clearCanvas()">擦掉重写</button><button class="primary" onclick="finishWrite()">完成这一字</button></div>`}function setupCanvas(){let c=$('canvas'),ctx=c.getContext('2d');ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=12;ctx.strokeStyle='#28313b';function pos(e){let r=c.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*c.width/r.width,y:(t.clientY-r.top)*c.height/r.height}}function down(e){drawing=true;last=pos(e);points.push(last);e.preventDefault()}function move(e){if(!drawing)return;let p=pos(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;points.push(p);e.preventDefault()}function up(){drawing=false}c.onmousedown=down;c.onmousemove=move;window.onmouseup=up;c.ontouchstart=down;c.ontouchmove=move;c.ontouchend=up}function clearCanvas(){points=[];let c=$('canvas');c.getContext('2d').clearRect(0,0,c.width,c.height);setupCanvas();$('fb').className='feedback';$('fb').innerHTML=`已擦掉。重写时先想结构：${d().r}`}function finishWrite(){let ok=points.length>25;$('fb').className='feedback '+(ok?'good':'bad');if(ok){let first=completeOnce('write',0,25);$('fb').innerHTML=first?`完成。已记录这个字的书写。<br><button class="ghost" onclick="advance()">${current<words.length-1?'下一个字':'完成今日训练'}</button>`:`这个字已记录过。可以练，但不重复涨进度。<br><button class="ghost" onclick="advance()">继续</button>`}else $('fb').innerHTML='线太少，还不像一次完整书写。再写一点。'}
-function showDone(){$('stage').innerHTML=`<div class="stage-title"><div><h2>今天到这里</h2><p class="instruction">完成就停，手也要休息。</p></div><div class="pill">建议 10–15 分钟</div></div><div class="big-char">🏡</div><div class="feedback good"><b>今日训练完成。</b><br>已练：${words.join('、')}。<br>重点观察：能不能从拼音想起字，再说出部件和结构。</div><div class="actions"><button class="ghost" onclick="$('main').classList.add('hidden');$('setup').classList.remove('hidden')">重新设置</button><button class="primary" onclick="startTraining($('parentWords').value)">再来一轮</button></div>`;updateMetrics()}function applyParentWords(){startTraining($('parentWords').value)}function updateMetrics(){let total=steps.length*Math.max(words.length,1);$('sessionPill').textContent=`今日训练 ${Math.min(stats.done,total)} / ${total} · 建筑能量 ${stats.energy}`;if(!$('mDone'))return;$('mDone').textContent=stats.done;$('mStruct').textContent=Math.min(stats.struct,100)+'%';$('mWrite').textContent=Math.min(stats.write,100)+'%';let mins=Math.max(0,Math.round((Date.now()-stats.start)/60000));$('mTime').textContent=mins+'分';$('bDone').style.width=Math.min(stats.done/total*100,100)+'%';$('bStruct').style.width=Math.min(stats.struct,100)+'%';$('bWrite').style.width=Math.min(stats.write,100)+'%';$('bTime').style.width=Math.min(mins/15*100,100)+'%';let icons=['🏗️','🧱','🏠','🏡','🏘️'];let idx=Math.min(Math.floor(stats.energy/5),icons.length-1);$('rewardIcon').textContent=icons[idx];$('rewardTitle').textContent=['正在打地基','墙搭起来了','字房子站稳了','修好一座小屋','今天的字村完成'][idx]}
-init();
-</script>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand" id="brandHome" role="button" tabindex="0" title="返回今日设置">
+        <div class="brand-mark" aria-hidden="true">筑</div>
+        <div class="brand-copy">
+          <h1>汉字建筑师</h1>
+          <p class="subtitle">拼音拼读 · 结构蓝图 · 笔顺建造</p>
+        </div>
+      </div>
+      <div class="top-controls">
+        <button class="icon-btn" id="soundToggle" type="button" title="音效开关" aria-label="音效开关">🔊 音效开</button>
+        <button class="pill-btn hidden" id="backToSetupBtn" type="button">换一组字</button>
+        <div class="status-pill" id="sessionPill">字库加载中…</div>
+      </div>
+    </header>
+
+    <!-- 首页：家长快速设置 -->
+    <section class="setup-screen" id="setupScreen">
+      <div class="paper-card setup-card">
+        <div class="setup-head">
+          <div>
+            <h2>今天建哪几个字？</h2>
+            <p class="lead">直接输入任意小学字或词语（内置 9,565 个规范汉字，任意生字都能拆解与笔顺练写）。建议每次 2–4 个字，10–15 分钟收工。</p>
+          </div>
+          <div class="dict-badge" id="dictBadge">9,565 字就绪</div>
+        </div>
+
+        <div class="input-block">
+          <textarea id="setupInput" rows="2" placeholder="输入字或词，比如：鸳鸯 游泳&#10;或者直接贴听写单：观潮 宽阔 葡萄 蝴蝶"></textarea>
+          <div class="input-actions">
+            <button class="btn primary lg" id="startBtn" type="button">开始今日建造</button>
+            <button class="btn ghost" id="reviewBtn" type="button" style="display:none">复习待巩固字 (<span id="reviewCount">0</span>)</button>
+          </div>
+        </div>
+
+        <div class="quick-group">
+          <div class="group-label">快捷词单</div>
+          <div class="quick-chips" id="quickChips"></div>
+        </div>
+
+        <div class="setup-feedback hidden" id="setupFeedback"></div>
+
+        <div class="method-strip">
+          <div class="method-item">
+            <span class="step-num">01</span>
+            <div>
+              <strong>拼音工坊</strong>
+              <p>按真实声母、介母、韵母、整体认读拼读，专攻三拼与易混音。</p>
+            </div>
+          </div>
+          <div class="method-item">
+            <span class="step-num">02</span>
+            <div>
+              <strong>结构蓝图</strong>
+              <p>真实笔画比例分色透视，把部件严丝合缝拼进田字格房间。</p>
+            </div>
+          </div>
+          <div class="method-item">
+            <span class="step-num">03</span>
+            <div>
+              <strong>笔顺建造</strong>
+              <p>逐笔引导防倒插笔与镜像字，支持「看一眼默写」练出真输出。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 主训练工作台 -->
+    <main class="workspace hidden" id="workspace">
+      <aside class="rail paper-card">
+        <div class="rail-section">
+          <div class="rail-label">今日字单</div>
+          <div class="word-tabs" id="wordTabs"></div>
+        </div>
+
+        <div class="rail-divider"></div>
+
+        <div class="rail-section">
+          <div class="rail-label">三步建造</div>
+          <nav class="stage-nav" id="stageNav"></nav>
+        </div>
+
+        <div class="rail-divider"></div>
+
+        <div class="rail-section rail-meta">
+          <div class="mini-stat">
+            <span>今日用时</span>
+            <strong id="timeStat">0 分钟</strong>
+          </div>
+          <div class="mini-stat">
+            <span>完成进度</span>
+            <strong id="progressStat">0 / 0</strong>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
+          <p class="calm-note">每步首次通过计入进度，慢慢来，一次练透几个字就收工。</p>
+        </div>
+      </aside>
+
+      <section class="workbench paper-card" id="stageContainer" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <!-- 拖拽浮动层（Pointer Events 用） -->
+  <div id="dragGhost" class="drag-ghost hidden" aria-hidden="true"></div>
+
+  <script src="./pinyin.js"></script>
+  <script src="./stroke-engine.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>
