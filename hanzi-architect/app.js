@@ -6,11 +6,11 @@
   'use strict';
 
   const QUICK_SETS = [
-    { label: '四上高频词', words: '观潮 宽阔 葡萄 柔和' },
-    { label: '自然与动物', words: '鸳鸯 蝴蝶 蜻蜓 蟾蜍' },
-    { label: '易漏部件字', words: '游泳 旅游 赢家 蹦跳' },
-    { label: '三拼与整体认读', words: '公园 跳高 说话 阳光' },
-    { label: '日常基础词', words: '学校 树林 小河 森林' },
+    { label: '四上高频词', words: '观潮 宽阔' },
+    { label: '自然与动物', words: '鸳鸯 蝴蝶' },
+    { label: '易漏部件字', words: '游泳 赢' },
+    { label: '三拼与整体认读', words: '跳高 阳光' },
+    { label: '日常基础词', words: '学校 树林' },
   ];
 
   // 用于为结构蓝图提供高质量真实 SVG 干扰部件的样本字
@@ -18,6 +18,7 @@
 
   const STORAGE_REVIEW = 'hanzi_arch_review_v2';
   const STORAGE_PREFS = 'hanzi_arch_prefs_v2';
+  const STORAGE_MASTERED = 'hanzi_arch_mastered_v1';
 
   const state = {
     dict: null,
@@ -27,6 +28,11 @@
 
     prefs: loadPrefs(),
     reviewBook: loadReviewBook(),
+    masteredMap: loadMasteredMap(),
+
+    // Textbook drawer state
+    packExpanded: false,
+    packActiveUnitIdx: 0,
 
     // Session state
     sessionItems: [], // [{ char, py, allPys, wordText, struct, radical, comps, gfx }]
@@ -37,7 +43,9 @@
     retryCounts: {}, // `${char}` -> total misses this session
 
     // Stage 1 state
-    pyMode: 'assemble', // 'assemble' | 'quiz'
+    pyMode: 'quiz', // 'quiz' | 'assemble'
+    pyTriggeredFromQuiz: false,
+    pySwitchTimer: null,
     pyAnalysis: null,
     pyChoices: null,
     pyQuizOpts: null,
@@ -75,19 +83,47 @@
 
   const $ = (id) => document.getElementById(id);
 
-  // ----- Preferences & Review Book -----
+  // ----- Preferences, Review Book & Mastered Progress -----
   function loadPrefs() {
     try {
       const raw = localStorage.getItem(STORAGE_PREFS);
-      if (raw) return Object.assign({ sound: true, pyMode: 'assemble' }, JSON.parse(raw));
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        // 升级到 v2.1：默认切为「先四选一，选错自动切拼结构」；后续用户手动切换仍会记忆
+        if (!parsed.pyFlowV21) {
+          parsed.pyMode = 'quiz';
+          parsed.pyFlowV21 = true;
+        }
+        return Object.assign({ sound: true, pyMode: 'quiz', pyFlowV21: true }, parsed);
+      }
     } catch (_) {}
-    return { sound: true, pyMode: 'assemble' };
+    return { sound: true, pyMode: 'quiz', pyFlowV21: true };
   }
 
   function savePrefs() {
     try {
       localStorage.setItem(STORAGE_PREFS, JSON.stringify(state.prefs));
     } catch (_) {}
+  }
+
+  function loadMasteredMap() {
+    try {
+      const raw = localStorage.getItem(STORAGE_MASTERED);
+      if (raw) return JSON.parse(raw) || {};
+    } catch (_) {}
+    return {};
+  }
+
+  function saveMasteredMap() {
+    try {
+      localStorage.setItem(STORAGE_MASTERED, JSON.stringify(state.masteredMap));
+    } catch (_) {}
+  }
+
+  function markCharMastered(ch) {
+    if (!ch) return;
+    state.masteredMap[ch] = Date.now();
+    saveMasteredMap();
   }
 
   function loadReviewBook() {
@@ -255,7 +291,120 @@
     state.distractorPool = pool;
   }
 
-  // ----- Setup Screen -----
+  // ----- Setup Screen & Textbook Pack Drawer -----
+  function getInputHanziList() {
+    const raw = ($('setupInput')?.value || '').trim();
+    const out = [];
+    for (const ch of Array.from(raw)) {
+      if (/[\u4e00-\u9fff]/.test(ch) && !out.includes(ch)) out.push(ch);
+    }
+    return out;
+  }
+
+  function setInputHanziList(list) {
+    $('setupInput').value = list.join(' ');
+    renderTextbookPack();
+  }
+
+  function getActiveTextbookPack() {
+    return Array.isArray(window.TEXTBOOK_PACKS) && window.TEXTBOOK_PACKS.length ? window.TEXTBOOK_PACKS[0] : null;
+  }
+
+  function countUnitStats(unit) {
+    let total = 0;
+    let done = 0;
+    unit.lessons.forEach((ls) => {
+      for (const ch of Array.from(ls.chars)) {
+        total += 1;
+        if (state.masteredMap[ch]) done += 1;
+      }
+    });
+    return { total, done };
+  }
+
+  function renderTextbookPack() {
+    const drawer = $('textbookDrawer');
+    const pack = getActiveTextbookPack();
+    if (!drawer || !pack) {
+      if (drawer) drawer.classList.add('hidden');
+      return;
+    }
+
+    let semTotal = 0;
+    let semDone = 0;
+    pack.units.forEach((u) => {
+      const st = countUnitStats(u);
+      semTotal += st.total;
+      semDone += st.done;
+    });
+    const pct = semTotal ? Math.round((semDone / semTotal) * 100) : 0;
+
+    $('packTitle').textContent = `📚 教材拓展包 · ${pack.name}`;
+    $('packProgressPill').textContent = `已练 ${semDone} / ${semTotal} 字`;
+    $('packChevron').textContent = state.packExpanded ? '收起 ▴' : '展开 ▾';
+    $('packToggle').setAttribute('aria-expanded', state.packExpanded ? 'true' : 'false');
+    $('packBody').classList.toggle('hidden', !state.packExpanded);
+
+    if (!state.packExpanded) return;
+
+    const selectedList = getInputHanziList();
+    const selectedSet = new Set(selectedList);
+
+    $('packSemesterText').textContent = `整册进度：${semDone} / ${semTotal} 字（${pct}%）`;
+    $('packSemesterFill').style.width = `${pct}%`;
+    $('packSelHint').textContent = selectedList.length
+      ? `已选 ${selectedList.length} 字${selectedList.length > 4 ? '（超过 4 字容易累，可精简）' : '（刚好适合一次练）'}`
+      : '点下方生字即可加入输入框，建议每次 2–4 字';
+
+    // Unit tabs
+    $('packUnitTabs').innerHTML = pack.units
+      .map((u, idx) => {
+        const st = countUnitStats(u);
+        return `<button type="button" class="pack-unit-tab ${idx === state.packActiveUnitIdx ? 'active' : ''}" data-unit-idx="${idx}">
+          <span>${u.name}</span>
+          <span class="ut-count">${st.done}/${st.total}</span>
+        </button>`;
+      })
+      .join('');
+
+    $('packUnitTabs').querySelectorAll('.pack-unit-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.packActiveUnitIdx = Number(btn.dataset.unitIdx);
+        renderTextbookPack();
+      });
+    });
+
+    const activeUnit = pack.units[state.packActiveUnitIdx] || pack.units[0];
+    const uStat = countUnitStats(activeUnit);
+    $('packUnitStat').textContent = `${activeUnit.name} · ${activeUnit.theme}（已练 ${uStat.done} / ${uStat.total} 字）`;
+
+    $('packLessons').innerHTML = activeUnit.lessons
+      .map((ls) => {
+        const chips = Array.from(ls.chars)
+          .map((ch) => {
+            const isMastered = !!state.masteredMap[ch];
+            const isSel = selectedSet.has(ch);
+            return `<button type="button" class="pack-char-btn ${isMastered ? 'mastered' : ''} ${isSel ? 'selected' : ''}" data-pack-char="${ch}" title="${isMastered ? '已练过，可再练' : '点击加入今日字单'}">${ch}</button>`;
+          })
+          .join('');
+        return `<div class="pack-lesson">
+          <div class="pack-lesson-title">${ls.title}</div>
+          <div class="pack-char-grid">${chips}</div>
+        </div>`;
+      })
+      .join('');
+
+    $('packLessons').querySelectorAll('.pack-char-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const ch = btn.dataset.packChar;
+        const cur = getInputHanziList();
+        const next = cur.includes(ch) ? cur.filter((x) => x !== ch) : [...cur, ch];
+        setInputHanziList(next);
+        soundStep();
+      });
+    });
+  }
+
   function renderSetup() {
     $('quickChips').innerHTML = QUICK_SETS.map(
       (s, i) => `<button type="button" class="chip" data-quick="${i}">${s.label}：${s.words}</button>`
@@ -269,6 +418,7 @@
     });
 
     updateReviewButton();
+    renderTextbookPack();
   }
 
   function updateReviewButton() {
@@ -371,7 +521,8 @@
     state.startTime = Date.now();
     state.completedKeys = new Set();
     state.retryCounts = {};
-    state.pyMode = state.prefs.pyMode || 'assemble';
+    state.pyMode = state.prefs.pyMode || 'quiz';
+    state.pyTriggeredFromQuiz = false;
 
     $('setupScreen').classList.add('hidden');
     $('workspace').classList.remove('hidden');
@@ -385,12 +536,19 @@
     return state.sessionItems[state.currentIdx];
   }
 
+  function isWordDone(ch) {
+    return STAGES.every((st) => state.completedKeys.has(`${ch}-${st.key}`));
+  }
+
   function markStageComplete(stageKey) {
     const it = currentItem();
     if (!it) return false;
     const key = `${it.char}-${stageKey}`;
     const isFirst = !state.completedKeys.has(key);
     state.completedKeys.add(key);
+    if (isWordDone(it.char)) {
+      markCharMastered(it.char);
+    }
     updateRailAndHeader();
     return isFirst;
   }
@@ -415,6 +573,10 @@
       clearTimeout(state.peekTimer);
       state.peekTimer = null;
     }
+    if (state.pySwitchTimer) {
+      clearTimeout(state.pySwitchTimer);
+      state.pySwitchTimer = null;
+    }
   }
 
   function initCurrentStageState() {
@@ -424,6 +586,8 @@
 
     if (state.stageIdx === 0) {
       const analysis = PinyinEngine.analyzePinyin(it.py);
+      state.pyMode = state.prefs.pyMode || 'quiz';
+      state.pyTriggeredFromQuiz = false;
       state.pyAnalysis = analysis;
       state.pyChoices = PinyinEngine.buildAssemblyChoices(analysis);
       state.pyQuizOpts = PinyinEngine.buildQuizOptions(it.py, state.allReadings);
@@ -525,13 +689,15 @@
 
   // ----- Render Shell -----
   function updateRailAndHeader() {
-    const totalSteps = state.sessionItems.length * STAGES.length;
+    const totalWords = state.sessionItems.length;
+    const doneWords = state.sessionItems.filter((it) => isWordDone(it.char)).length;
+    const totalSteps = totalWords * STAGES.length;
     const doneSteps = state.completedKeys.size;
     const mins = Math.max(0, Math.round((Date.now() - state.startTime) / 60000));
 
-    $('sessionPill').textContent = `建造进度 ${doneSteps} / ${totalSteps}`;
+    $('sessionPill').textContent = `已完成 ${doneWords} / ${totalWords} 字`;
     $('timeStat').textContent = `${mins} 分钟`;
-    $('progressStat').textContent = `${doneSteps} / ${totalSteps}`;
+    $('progressStat').textContent = `${doneWords} / ${totalWords} 字`;
     $('progressBar').style.width = `${totalSteps ? Math.round((doneSteps / totalSteps) * 100) : 0}%`;
 
     // Word tabs
@@ -642,12 +808,16 @@
         )
         .join('');
 
+      const assemblePrompt = state.pyTriggeredFromQuiz
+        ? `刚才四选一混了没关系，听听「${it.char}」的读音，把声母、韵母和声调积木亲手拼出来。`
+        : an.ruleNote || '按声母、韵母顺序放好积木，再选声调。';
+
       bodyHtml = `
         ${previewHtml}
         <div class="py-slots" id="pySlots">${slotsHtml}</div>
         <div class="tone-row" id="toneRow">${tonesHtml}</div>
         <div class="py-tray-wrap">${traysHtml}</div>
-        <div class="feedback-box" id="pyFeedback">${an.ruleNote || '按声母、韵母顺序放好积木，再选声调。'}</div>
+        <div class="feedback-box ${state.pyTriggeredFromQuiz ? 'bad' : ''}" id="pyFeedback">${assemblePrompt}</div>
         <div class="stage-footer">
           <button type="button" class="btn ghost sm" id="pyResetBtn">清空重拼</button>
           <div style="display:flex;gap:8px;">
@@ -657,13 +827,13 @@
         </div>
       `;
     } else {
-      // 模式 B：真实规范四选一
+      // 模式 A（默认）：真实规范四选一，选错自动进入拼结构拆解
       const optsHtml = state.pyQuizOpts
         .map((py) => `<button type="button" class="quiz-opt" data-quiz-py="${py}">${py}</button>`)
         .join('');
       bodyHtml = `
         <div class="quiz-grid" id="pyQuizGrid">${optsHtml}</div>
-        <div class="feedback-box" id="pyFeedback">选出“${it.char}”的正确读音。干扰项按平翘舌、前后鼻音和声调专门挑过。</div>
+        <div class="feedback-box" id="pyFeedback">先从下面四个真实读音里选出“${it.char}”的读音；选对了直接过关，选混了再拆开积木拼一遍。</div>
         <div class="stage-footer">
           <span></span>
           <button type="button" class="btn primary hidden" id="pyNextBtn">下一步：看结构蓝图 →</button>
@@ -675,11 +845,11 @@
       <div class="stage-header">
         <div class="stage-title-wrap">
           <h2>拼音工坊 ${badges}</h2>
-          <p class="stage-desc">先把字和读音真正对上，再拆结构去写。</p>
+          <p class="stage-desc">先四选一认整体；拿不准或选错了，再拆成声韵调积木亲手拼。</p>
         </div>
         <div class="seg-control" role="tablist" aria-label="拼音练习模式">
-          <button type="button" class="seg-btn ${isAssemble ? 'active' : ''}" data-pymode="assemble">拼拼音结构</button>
           <button type="button" class="seg-btn ${!isAssemble ? 'active' : ''}" data-pymode="quiz">四选一</button>
+          <button type="button" class="seg-btn ${isAssemble ? 'active' : ''}" data-pymode="assemble">拼拼音结构</button>
         </div>
       </div>
 
@@ -704,8 +874,14 @@
       btn.addEventListener('click', () => {
         const m = btn.dataset.pymode;
         if (state.pyMode !== m) {
+          if (state.pySwitchTimer) {
+            clearTimeout(state.pySwitchTimer);
+            state.pySwitchTimer = null;
+          }
           state.pyMode = m;
+          state.pyTriggeredFromQuiz = false;
           state.prefs.pyMode = m;
+          state.prefs.pyFlowV21 = true;
           savePrefs();
           renderPinyinStage();
         }
@@ -859,6 +1035,7 @@
 
     $('pyQuizGrid').querySelectorAll('.quiz-opt').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (state.pySolved || state.pySwitchTimer) return;
         const chosen = btn.dataset.quizPy;
         $('pyQuizGrid').querySelectorAll('.quiz-opt').forEach((b) => b.classList.remove('correct', 'wrong'));
         if (validTargets.includes(chosen)) {
@@ -868,14 +1045,30 @@
           soundGood();
           speakChar(it);
           fb.className = 'feedback-box good';
-          fb.textContent = `选对了！“${it.char}” 读 ${chosen}（${an.typeLabel}）。`;
+          fb.textContent = `一次选对！“${it.char}” 读 ${chosen}（${an.typeLabel}），直接看结构蓝图。`;
           $('pyNextBtn').classList.remove('hidden');
         } else {
           btn.classList.add('wrong');
           soundOops();
           recordMiss(it.char);
           fb.className = 'feedback-box bad';
-          fb.textContent = `不是 ${chosen}，可以点「听读音」听听声母韵母和声调再选。`;
+          fb.textContent = `不是 ${chosen}，咱们把「${it.char}」拆开，听着读音自己拼一遍！`;
+          // 禁用四选一选项，防止直接试错抄答案，0.95 秒后遮住选项切入拼拼音结构
+          $('pyQuizGrid').querySelectorAll('.quiz-opt').forEach((b) => {
+            b.disabled = true;
+          });
+          const guardChar = it.char;
+          state.pySwitchTimer = setTimeout(() => {
+            state.pySwitchTimer = null;
+            if (state.stageIdx !== 0 || currentItem()?.char !== guardChar) return;
+            state.pyMode = 'assemble';
+            state.pyTriggeredFromQuiz = true;
+            state.pySlotVals = new Array(state.pyAnalysis.slots.length).fill('');
+            state.pyActiveSlot = 0;
+            state.pySelectedTone = null;
+            renderPinyinStage();
+            speakChar(it);
+          }, 950);
         }
       });
     });
@@ -1670,6 +1863,7 @@
     $('setupScreen').classList.remove('hidden');
     $('backToSetupBtn').classList.add('hidden');
     updateReviewButton();
+    renderTextbookPack();
   }
 
   // =========================================================================
@@ -1758,6 +1952,36 @@
     });
     $('backToSetupBtn').addEventListener('click', showSetupScreen);
     $('brandHome').addEventListener('click', showSetupScreen);
+
+    // Textbook pack drawer events
+    $('packToggle').addEventListener('click', () => {
+      state.packExpanded = !state.packExpanded;
+      renderTextbookPack();
+    });
+    $('packPickNextBtn').addEventListener('click', () => {
+      const pack = getActiveTextbookPack();
+      if (!pack) return;
+      const unit = pack.units[state.packActiveUnitIdx] || pack.units[0];
+      const unmastered = [];
+      unit.lessons.forEach((ls) => {
+        for (const ch of Array.from(ls.chars)) {
+          if (!state.masteredMap[ch] && !unmastered.includes(ch)) unmastered.push(ch);
+        }
+      });
+      if (!unmastered.length) {
+        showSetupFeedback(`${unit.name} 已经全部练完啦！可以切到下一单元，或者直接点具体字复习。`);
+        return;
+      }
+      showSetupFeedback('');
+      setInputHanziList(unmastered.slice(0, 4));
+      soundStep();
+    });
+    $('packClearSelBtn').addEventListener('click', () => {
+      setInputHanziList([]);
+    });
+    $('setupInput').addEventListener('input', () => {
+      if (state.packExpanded) renderTextbookPack();
+    });
   }
 
   async function init() {

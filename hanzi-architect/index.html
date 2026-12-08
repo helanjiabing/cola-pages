@@ -45,8 +45,39 @@
         </div>
 
         <div class="quick-group">
-          <div class="group-label">快捷词单</div>
+          <div class="group-label">快捷词单（每次 2–4 字）</div>
           <div class="quick-chips" id="quickChips"></div>
+        </div>
+
+        <div class="pack-drawer" id="textbookDrawer">
+          <button type="button" class="pack-toggle" id="packToggle" aria-expanded="false">
+            <span class="pack-toggle-left">
+              <strong id="packTitle">📚 教材拓展包 · 统编版四年级上册</strong>
+              <span class="pack-sub">按单元勾选生字，练完自动打勾记进度</span>
+            </span>
+            <span class="pack-toggle-right">
+              <span class="pack-progress-pill" id="packProgressPill">已练 0 / 250 字</span>
+              <span class="pack-chevron" id="packChevron">展开 ▾</span>
+            </span>
+          </button>
+          <div class="pack-body hidden" id="packBody">
+            <div class="pack-semester-bar">
+              <div class="pack-bar-meta">
+                <span id="packSemesterText">整册进度：0 / 250 字（0%）</span>
+                <span class="pack-sel-hint" id="packSelHint">点字即可勾选，建议每次 2–4 字</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" id="packSemesterFill"></div></div>
+            </div>
+            <div class="pack-unit-tabs" id="packUnitTabs"></div>
+            <div class="pack-unit-toolbar">
+              <div class="pack-unit-stat" id="packUnitStat">第一单元 · 已练 0 / 30 字</div>
+              <div class="pack-unit-actions">
+                <button type="button" class="btn ghost sm" id="packPickNextBtn">✨ 挑本单元未练的 4 字</button>
+                <button type="button" class="btn ghost sm" id="packClearSelBtn">清空所选</button>
+              </div>
+            </div>
+            <div class="pack-lessons" id="packLessons"></div>
+          </div>
         </div>
 
         <div class="setup-feedback hidden" id="setupFeedback"></div>
@@ -101,10 +132,10 @@
           </div>
           <div class="mini-stat">
             <span>完成进度</span>
-            <strong id="progressStat">0 / 0</strong>
+            <strong id="progressStat">0 / 0 字</strong>
           </div>
           <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
-          <p class="calm-note">每步首次通过计入进度，慢慢来，一次练透几个字就收工。</p>
+          <p class="calm-note">每个字走完三步算完成，慢慢来，一次练透几个字就收工。</p>
         </div>
       </aside>
 
@@ -117,6 +148,7 @@
 
   <script src="./pinyin.js"></script>
   <script src="./stroke-engine.js"></script>
+  <script src="./data/textbooks.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

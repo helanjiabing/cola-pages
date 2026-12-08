@@ -1252,6 +1252,248 @@ body {
   50% { opacity: 0.45; transform: scale(1.22); }
 }
 
+/* Textbook Pack Collapsible Drawer */
+.pack-drawer {
+  margin-top: 18px;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper-soft);
+  overflow: hidden;
+}
+
+.pack-toggle {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  text-align: left;
+  color: var(--ink);
+  transition: background 0.15s;
+}
+
+.pack-toggle:hover {
+  background: rgba(34, 96, 138, 0.04);
+}
+
+.pack-toggle-left {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pack-toggle-left strong {
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.pack-sub {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.pack-toggle-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.pack-progress-pill {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--brand-dark);
+  background: var(--brand-soft);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.pack-chevron {
+  font-size: 13px;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.pack-body {
+  padding: 0 16px 16px;
+  border-top: 1px dashed var(--line);
+}
+
+.pack-semester-bar {
+  padding-top: 14px;
+  margin-bottom: 12px;
+}
+
+.pack-bar-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin-bottom: 6px;
+}
+
+.pack-sel-hint {
+  font-size: 12.5px;
+  color: var(--brand-dark);
+  font-weight: 600;
+}
+
+.pack-unit-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.pack-unit-tab {
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--ink-soft);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.15s;
+}
+
+.pack-unit-tab:hover {
+  border-color: var(--brand);
+  color: var(--brand-dark);
+}
+
+.pack-unit-tab.active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
+.pack-unit-tab .ut-count {
+  font-size: 11px;
+  opacity: 0.85;
+  font-weight: 500;
+}
+
+.pack-unit-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.pack-unit-stat {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.pack-unit-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pack-lessons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pack-lesson {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.pack-lesson-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-bottom: 8px;
+}
+
+.pack-char-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.pack-char-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--paper-soft);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 20px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.1s, border-color 0.15s, background 0.15s;
+}
+
+.pack-char-btn:hover {
+  border-color: var(--brand);
+  transform: translateY(-1px);
+}
+
+.pack-char-btn.mastered {
+  background: #edf7f1;
+  border-color: #93cfa9;
+  color: #1f5c3a;
+}
+
+.pack-char-btn.mastered::after {
+  content: '✓';
+  position: absolute;
+  right: 2px;
+  bottom: 0;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 800;
+  color: #1f7a47;
+  line-height: 1;
+}
+
+.pack-char-btn.selected {
+  background: var(--brand);
+  border-color: var(--brand-dark);
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(34, 96, 138, 0.28);
+}
+
+.pack-char-btn.selected.mastered::after {
+  color: #d9ffea;
+}
+
+@media (max-width: 540px) {
+  .pack-toggle {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .pack-char-btn {
+    width: 38px;
+    height: 38px;
+    font-size: 19px;
+  }
+}
+
 /* Responsive: iPad Portrait & iPhone */
 @media (max-width: 900px) {
   .workspace {
