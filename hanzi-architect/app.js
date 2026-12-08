@@ -43,7 +43,7 @@
     retryCounts: {}, // `${char}` -> total misses this session
 
     // Stage 1 state
-    pyMode: 'quiz', // 'quiz' | 'assemble'
+    pyMode: 'assemble', // 'assemble' | 'quiz'
     pyTriggeredFromQuiz: false,
     pySwitchTimer: null,
     pyAnalysis: null,
@@ -89,15 +89,15 @@
       const raw = localStorage.getItem(STORAGE_PREFS);
       if (raw) {
         const parsed = JSON.parse(raw);
-        // 升级到 v2.1：默认切为「先四选一，选错自动切拼结构」；后续用户手动切换仍会记忆
-        if (!parsed.pyFlowV21) {
-          parsed.pyMode = 'quiz';
-          parsed.pyFlowV21 = true;
+        // 升级到 v2.2：默认回归「直接拼拼音结构」，避免四选一靠眼熟蒙过去；后续手动切换仍会记忆
+        if (!parsed.pyFlowV22) {
+          parsed.pyMode = 'assemble';
+          parsed.pyFlowV22 = true;
         }
-        return Object.assign({ sound: true, pyMode: 'quiz', pyFlowV21: true }, parsed);
+        return Object.assign({ sound: true, pyMode: 'assemble', pyFlowV22: true }, parsed);
       }
     } catch (_) {}
-    return { sound: true, pyMode: 'quiz', pyFlowV21: true };
+    return { sound: true, pyMode: 'assemble', pyFlowV22: true };
   }
 
   function savePrefs() {
@@ -521,7 +521,7 @@
     state.startTime = Date.now();
     state.completedKeys = new Set();
     state.retryCounts = {};
-    state.pyMode = state.prefs.pyMode || 'quiz';
+    state.pyMode = state.prefs.pyMode || 'assemble';
     state.pyTriggeredFromQuiz = false;
 
     $('setupScreen').classList.add('hidden');
@@ -586,7 +586,7 @@
 
     if (state.stageIdx === 0) {
       const analysis = PinyinEngine.analyzePinyin(it.py);
-      state.pyMode = state.prefs.pyMode || 'quiz';
+      state.pyMode = state.prefs.pyMode || 'assemble';
       state.pyTriggeredFromQuiz = false;
       state.pyAnalysis = analysis;
       state.pyChoices = PinyinEngine.buildAssemblyChoices(analysis);
@@ -827,13 +827,13 @@
         </div>
       `;
     } else {
-      // 模式 A（默认）：真实规范四选一，选错自动进入拼结构拆解
+      // 模式 B（可选）：真实规范四选一，选错仍会自动切回拼结构拆解
       const optsHtml = state.pyQuizOpts
         .map((py) => `<button type="button" class="quiz-opt" data-quiz-py="${py}">${py}</button>`)
         .join('');
       bodyHtml = `
         <div class="quiz-grid" id="pyQuizGrid">${optsHtml}</div>
-        <div class="feedback-box" id="pyFeedback">先从下面四个真实读音里选出“${it.char}”的读音；选对了直接过关，选混了再拆开积木拼一遍。</div>
+        <div class="feedback-box" id="pyFeedback">从下面四个真实读音里选出“${it.char}”的读音；选对了直接过关，选混了会自动切回积木拼一遍。</div>
         <div class="stage-footer">
           <span></span>
           <button type="button" class="btn primary hidden" id="pyNextBtn">下一步：看结构蓝图 →</button>
@@ -845,11 +845,11 @@
       <div class="stage-header">
         <div class="stage-title-wrap">
           <h2>拼音工坊 ${badges}</h2>
-          <p class="stage-desc">先四选一认整体；拿不准或选错了，再拆成声韵调积木亲手拼。</p>
+          <p class="stage-desc">听读音，把声母、韵母和声调积木亲手拼出来，不靠看选项猜。</p>
         </div>
         <div class="seg-control" role="tablist" aria-label="拼音练习模式">
-          <button type="button" class="seg-btn ${!isAssemble ? 'active' : ''}" data-pymode="quiz">四选一</button>
           <button type="button" class="seg-btn ${isAssemble ? 'active' : ''}" data-pymode="assemble">拼拼音结构</button>
+          <button type="button" class="seg-btn ${!isAssemble ? 'active' : ''}" data-pymode="quiz">四选一</button>
         </div>
       </div>
 
@@ -881,7 +881,7 @@
           state.pyMode = m;
           state.pyTriggeredFromQuiz = false;
           state.prefs.pyMode = m;
-          state.prefs.pyFlowV21 = true;
+          state.prefs.pyFlowV22 = true;
           savePrefs();
           renderPinyinStage();
         }
