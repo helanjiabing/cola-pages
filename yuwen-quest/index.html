@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="方块语文">
   <title>方块语文 · 秘境寻宝（四年级上册）</title>
-  <link rel="stylesheet" href="style.css?v=1.1">
+  <link rel="stylesheet" href="style.css?v=1.2">
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -83,8 +83,8 @@
           <div class="rule-item">
             <span class="rule-ico">⚡</span>
             <div>
-              <strong>答对拆雷拿双倍</strong>
-              <p>10 块砖藏着 3 颗暗雷，答对就安全拆雷，宝石翻倍</p>
+              <strong>拆雷＋双倍彩蛋矿脉</strong>
+              <p>可选 3 / 5 / 7 颗暗雷，全清后剩余砖变身双倍矿脉，藏着隐藏王者钻</p>
             </div>
           </div>
           <div class="rule-item">
@@ -121,6 +121,14 @@
             <span>⏱️ 15秒冲刺</span>
           </label>
         </div>
+      </div>
+
+      <div class="difficulty-bar" id="difficulty-bar" role="group" aria-label="暗雷难度">
+        <span class="diff-label">💣 每局暗雷数：</span>
+        <button class="diff-btn" data-mines="3">🛡️ 3雷 · 轻松</button>
+        <button class="diff-btn active" data-mines="5">⚡ 5雷 · 标准</button>
+        <button class="diff-btn" data-mines="7">🔥 7雷 · 狂暴</button>
+        <span class="diff-tip">雷全清完后，剩余地砖触发双倍矿脉＋隐藏王者钻</span>
       </div>
 
       <div class="unit-grid" id="unit-grid"></div>
@@ -273,7 +281,7 @@
 
   </div>
 
-  <script src="data/questions.js?v=1.1"></script>
-  <script src="app.js?v=1.1"></script>
+  <script src="data/questions.js?v=1.2"></script>
+  <script src="app.js?v=1.2"></script>
 </body>
 </html>

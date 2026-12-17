@@ -156,6 +156,7 @@
       badges: [],           // 已点亮的 unit id
       totalGems: 0,
       roundsDone: 0,
+      mineLevel: 5,         // 默认 5 颗暗雷（可选 3 / 5 / 7）
       timerOn: false,
       sound: true
     };
@@ -233,6 +234,15 @@
         playNote(659.25, 0.1, 0.12, 'triangle', 0.11);
         playNote(783.99, 0.2, 0.14, 'triangle', 0.12);
         playNote(1046.5, 0.32, 0.28, 'triangle', 0.14);
+      } else if (type === 'bonus') {
+        playNote(587.33, 0, 0.1, 'triangle', 0.12);
+        playNote(783.99, 0.08, 0.1, 'triangle', 0.12);
+        playNote(987.77, 0.16, 0.22, 'triangle', 0.14);
+      } else if (type === 'crown') {
+        playNote(659.25, 0, 0.1, 'triangle', 0.13);
+        playNote(783.99, 0.08, 0.1, 'triangle', 0.13);
+        playNote(1046.5, 0.16, 0.14, 'triangle', 0.14);
+        playNote(1318.5, 0.28, 0.3, 'triangle', 0.15);
       }
     } catch (_) {}
   }
@@ -300,6 +310,12 @@
     wrongBtn.disabled = wrongIds.length === 0;
 
     document.getElementById('toggle-timer').checked = !!state.timerOn;
+
+    // 同步雷区难度高亮
+    const activeMines = [3, 5, 7].includes(state.mineLevel) ? state.mineLevel : 5;
+    document.querySelectorAll('#difficulty-bar .diff-btn').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.mines) === activeMines);
+    });
 
     const grid = document.getElementById('unit-grid');
     grid.innerHTML = '';
@@ -373,9 +389,15 @@
     let picked = unseen.concat(seen).slice(0, Math.min(10, pool.length));
     picked = shuffle(picked);
 
-    // 暗雷数量：10题藏3颗，题数少时按比例至少1颗（1题时不放雷）
+    // 暗雷数量：按所选难度（3/5/7雷）设置；题数不足10题时按比例缩放，至少留1块安全砖
     const total = picked.length;
-    const mineCount = total >= 8 ? 3 : (total >= 4 ? 2 : (total >= 2 ? 1 : 0));
+    const desired = [3, 5, 7].includes(state.mineLevel) ? state.mineLevel : 5;
+    let mineCount = 0;
+    if (total >= 10) {
+      mineCount = desired;
+    } else if (total >= 2) {
+      mineCount = Math.min(total - 1, Math.max(1, Math.round((total * desired) / 10)));
+    }
     const mineIndices = new Set(shuffle([...Array(total).keys()]).slice(0, mineCount));
 
     // 每道题动态随机打乱四个选项顺序，防止背 A/B/C/D 位置
@@ -391,7 +413,8 @@
         shuffledOpts,
         correctIdx: shuffledOpts.findIndex(o => o.isCorrect),
         hasMine: mineIndices.has(idx),
-        status: 'unopened', // unopened | gem | defused | safe | boom
+        hasCrown: false,
+        status: 'unopened', // unopened | gem | defused | safe | boom | crown
         pickedIdx: null
       };
     });
@@ -404,6 +427,8 @@
       tiles,
       mineTotal: mineCount,
       minesLeft: mineCount,
+      bonusPhase: false,
+      crownFound: false,
       gems: 0,
       defused: 0,
       shields: 3,
@@ -436,10 +461,15 @@
     }
 
     const hintEl = document.getElementById('game-hint');
+    hintEl.classList.toggle('bonus-active', !!(currentRound.bonusPhase && done < total));
     if (done === 0) {
-      hintEl.textContent = `这片秘境藏着 ${currentRound.mineTotal} 颗暗雷，随便点一块砖开始！`;
+      hintEl.textContent = `这片秘境藏着 ${currentRound.mineTotal} 颗暗雷，全部清完还会触发双倍矿脉！随便点一块砖开挖。`;
+    } else if (done < total && currentRound.bonusPhase) {
+      hintEl.textContent = currentRound.crownFound
+        ? `👑 王者钻到手！剩下 ${total - done} 块双倍矿脉砖答对继续 💎×2！`
+        : `🎉 暗雷全清！剩下 ${total - done} 块变身双倍矿脉，里面藏着 1 颗 👑 隐藏王者钻！`;
     } else if (done < total) {
-      hintEl.textContent = `还剩 ${total - done} 块没挖，点一块继续！`;
+      hintEl.textContent = `还剩 ${currentRound.minesLeft} 颗暗雷、${total - done} 块砖没挖，继续排雷！`;
     } else {
       hintEl.textContent = '全部挖完啦！';
     }
@@ -455,18 +485,34 @@
 
       if (tile.status === 'unopened') {
         btn.classList.add('unopened');
+        if (currentRound.bonusPhase) {
+          btn.classList.add('bonus-vein');
+          btn.innerHTML = `
+            <span class="tile-num">#${numStr}</span>
+            <span class="tile-ico">✨</span>
+            <span class="tile-label">双倍矿脉</span>
+          `;
+        } else {
+          btn.innerHTML = `
+            <span class="tile-num">#${numStr}</span>
+            <span class="tile-ico">⛏️</span>
+            <span class="tile-label">点击开挖</span>
+          `;
+        }
+        btn.addEventListener('click', () => openTileModal(idx));
+      } else if (tile.status === 'crown') {
+        btn.classList.add('state-crown');
         btn.innerHTML = `
           <span class="tile-num">#${numStr}</span>
-          <span class="tile-ico">⛏️</span>
-          <span class="tile-label">点击开挖</span>
+          <span class="tile-ico">👑</span>
+          <span class="tile-label">王者钻 +5</span>
         `;
-        btn.addEventListener('click', () => openTileModal(idx));
       } else if (tile.status === 'gem') {
         btn.classList.add('state-gem');
         btn.innerHTML = `
           <span class="tile-num">#${numStr}</span>
           <span class="tile-ico">💎</span>
-          <span class="tile-label">挖到宝石</span>
+          <span class="tile-label">${tile.bonusGem ? '双倍 💎×2' : '挖到宝石'}</span>
         `;
       } else if (tile.status === 'defused') {
         btn.classList.add('state-defused');
@@ -603,6 +649,20 @@
         banner.classList.add('is-defused');
         banner.textContent = `⚡ 拆雷成功！这块下面藏着暗雷，答对拿下双倍宝石 💎×2${shieldMsg}`;
         playTone('defuse');
+      } else if (currentRound.bonusPhase && tile.hasCrown) {
+        tile.status = 'crown';
+        currentRound.crownFound = true;
+        currentRound.gems += 5;
+        banner.classList.add('is-crown');
+        banner.textContent = `👑 挖到隐藏王者钻啦！暴击 +5 宝石 💎×5${shieldMsg}`;
+        playTone('crown');
+      } else if (currentRound.bonusPhase) {
+        tile.status = 'gem';
+        tile.bonusGem = true;
+        currentRound.gems += 2;
+        banner.classList.add('is-gem');
+        banner.textContent = `✨ 双倍矿脉答对啦！拿下双倍宝石 💎×2${shieldMsg}`;
+        playTone('gem');
       } else {
         tile.status = 'gem';
         currentRound.gems += 1;
@@ -632,6 +692,11 @@
           ? '💥 踩到暗雷啦！护盾暂时空了，下一题答对立刻修复一格！'
           : '💥 哎呀，正好踩中暗雷！护盾碎了 1 格，下一题答对就能修回来。';
         playTone('boom');
+      } else if (currentRound.bonusPhase && tile.hasCrown) {
+        tile.status = 'safe';
+        banner.classList.add('is-safe');
+        banner.textContent = '👑 哎呀，这块下面正好藏着隐藏王者钻，差一点就拿到了！记住解析下局稳拿。';
+        playTone('safe');
       } else {
         tile.status = 'safe';
         banner.classList.add('is-safe');
@@ -640,10 +705,25 @@
       }
     }
 
+    // 检查是否刚刚清空全部暗雷，且还有未翻开的砖 → 激活双倍彩蛋矿脉＋藏入1颗隐藏王者钻
+    const remainingTiles = currentRound.tiles.filter(t => t.status === 'unopened');
+    if (
+      !currentRound.bonusPhase &&
+      currentRound.mineTotal > 0 &&
+      currentRound.minesLeft === 0 &&
+      remainingTiles.length > 0
+    ) {
+      currentRound.bonusPhase = true;
+      const lucky = remainingTiles[Math.floor(Math.random() * remainingTiles.length)];
+      lucky.hasCrown = true;
+      banner.textContent += ` ｜ 🎉 暗雷全清！剩下 ${remainingTiles.length} 块变身双倍矿脉，里面藏着 1 颗 👑 王者钻！`;
+      setTimeout(() => playTone('bonus'), 260);
+    }
+
     saveState();
 
     document.getElementById('feedback-tip').textContent = '💡 解析：' + q.tip;
-    const remaining = currentRound.tiles.filter(t => t.status === 'unopened').length;
+    const remaining = remainingTiles.length;
     document.getElementById('btn-continue').textContent = remaining === 0 ? '查看本局收获 →' : '继续挖（回车）';
     document.getElementById('feedback-panel').classList.remove('hidden');
   }
@@ -685,11 +765,12 @@
     const wrongCnt = currentRound.wrongThisRound.length;
     document.getElementById('summary-title').textContent = unlockedBadge
       ? `点亮新图鉴：${unlockedBadge.badgeName}！`
-      : (wrongCnt === 0 ? '这一片秘境完美扫清！' : '探险完成！');
+      : (wrongCnt === 0 ? (currentRound.crownFound ? '👑 满星扫清＋王者钻到手！' : '🌟 这一片秘境完美扫清！') : '探险完成！');
 
+    const crownNote = currentRound.crownFound ? '，还顺手挖出了隐藏 👑 王者钻' : '';
     document.getElementById('summary-desc').textContent = wrongCnt === 0
-      ? `一题没漏，拆掉 ${currentRound.defused} 颗暗雷，稳得一批！`
-      : `挖到 ${currentRound.gems} 颗宝石，有 ${wrongCnt} 道题记进了「今晚就聊」清单，趁热再刷一遍就能消灭掉。`;
+      ? `一题没漏，拆掉 ${currentRound.defused} 颗暗雷${crownNote}，稳得一批！`
+      : `挖到 ${currentRound.gems} 颗宝石${crownNote}，有 ${wrongCnt} 道题记进了「今晚就聊」清单，趁热再刷一遍就能消灭掉。`;
 
     document.getElementById('sum-gems').textContent = String(currentRound.gems);
     document.getElementById('sum-defused').textContent = String(currentRound.defused);
@@ -929,6 +1010,19 @@
   document.getElementById('toggle-timer').addEventListener('change', (e) => {
     state.timerOn = e.target.checked;
     saveState();
+  });
+
+  document.querySelectorAll('#difficulty-bar .diff-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const m = Number(btn.dataset.mines);
+      if ([3, 5, 7].includes(m)) {
+        state.mineLevel = m;
+        saveState();
+        document.querySelectorAll('#difficulty-bar .diff-btn').forEach(b => {
+          b.classList.toggle('active', Number(b.dataset.mines) === m);
+        });
+      }
+    });
   });
 
   document.getElementById('btn-restart-round').addEventListener('click', () => {
