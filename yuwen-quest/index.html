@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="方块语文">
+  <title>方块语文 · 秘境寻宝（四年级上册）</title>
+  <link rel="stylesheet" href="style.css?v=1.1">
+</head>
+<body>
+  <div id="app" class="app-shell">
+
+    <!-- 顶栏 -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-left">
+        <button class="btn-icon hidden" id="btn-back" title="返回" aria-label="返回">←</button>
+        <div class="brand" id="brand-title">
+          <span class="brand-cube" aria-hidden="true"></span>
+          <span class="brand-text">方块语文 · 秘境寻宝</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn-chip" id="btn-sound" title="开关音效" aria-label="开关音效">🔊 音效</button>
+        <button class="btn-chip btn-chip-subtle" id="btn-badges" title="博物图鉴">🏅 图鉴</button>
+        <button class="btn-chip btn-chip-subtle" id="btn-parent" title="家长看板">家长</button>
+      </div>
+    </header>
+
+    <!-- 页面 1：欢迎开始页 -->
+    <main class="view active" id="view-home">
+      <section class="hero-card">
+        <div class="hero-banner" aria-hidden="true">
+          <svg viewBox="0 0 640 120" width="100%" height="120" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges">
+            <rect width="640" height="120" fill="#183A31"/>
+            <!-- 像素星点 -->
+            <rect x="38" y="18" width="6" height="6" fill="#F6D56B"/>
+            <rect x="118" y="30" width="4" height="4" fill="#9DE3C8"/>
+            <rect x="210" y="14" width="6" height="6" fill="#FFF2B2"/>
+            <rect x="328" y="24" width="4" height="4" fill="#9DE3C8"/>
+            <rect x="448" y="16" width="6" height="6" fill="#F6D56B"/>
+            <rect x="546" y="28" width="4" height="4" fill="#9DE3C8"/>
+            <rect x="598" y="16" width="6" height="6" fill="#FFF2B2"/>
+            <!-- 像素远山与秘境地貌 -->
+            <rect x="0" y="84" width="640" height="36" fill="#235446"/>
+            <rect x="40" y="64" width="96" height="20" fill="#235446"/>
+            <rect x="64" y="48" width="48" height="16" fill="#2E6B58"/>
+            <rect x="240" y="68" width="140" height="16" fill="#235446"/>
+            <rect x="272" y="52" width="76" height="16" fill="#2E6B58"/>
+            <rect x="480" y="60" width="120" height="24" fill="#235446"/>
+            <rect x="510" y="44" width="60" height="16" fill="#2E6B58"/>
+            <!-- 像素宝石矿块（绿宝石/金矿/青晶） -->
+            <rect x="86" y="84" width="32" height="32" fill="#3E5C52"/>
+            <rect x="92" y="90" width="8" height="8" fill="#52E0A1"/>
+            <rect x="104" y="100" width="8" height="8" fill="#52E0A1"/>
+            <rect x="296" y="84" width="32" height="32" fill="#4B4334"/>
+            <rect x="302" y="90" width="10" height="8" fill="#F5B82E"/>
+            <rect x="312" y="100" width="10" height="8" fill="#F5B82E"/>
+            <rect x="518" y="84" width="32" height="32" fill="#364C5E"/>
+            <rect x="524" y="90" width="8" height="8" fill="#63D2FF"/>
+            <rect x="536" y="98" width="8" height="10" fill="#63D2FF"/>
+            <!-- 中央像素大宝石图标 -->
+            <rect x="298" y="20" width="24" height="6" fill="#7BF2BF"/>
+            <rect x="292" y="26" width="36" height="10" fill="#3FD194"/>
+            <rect x="298" y="36" width="24" height="8" fill="#259B6B"/>
+            <rect x="304" y="44" width="12" height="6" fill="#18724D"/>
+            <rect x="300" y="26" width="6" height="6" fill="#D9FFF0"/>
+          </svg>
+        </div>
+        <div class="hero-tag">统编版四年级上册 · 2026秋新教材 · 160 题</div>
+        <h1 class="hero-title">秘境挖矿 · 语文探险</h1>
+        <p class="hero-sub">每局 10 块像素地砖，5 分钟扫完一关。不打分，不排名，只管挖宝石、拆暗雷、攒图鉴。</p>
+
+        <div class="rule-strip">
+          <div class="rule-item">
+            <span class="rule-ico">⛏️</span>
+            <div>
+              <strong>点砖答题</strong>
+              <p>每块地砖下压一道四选一，键盘 1–4 也能直接选</p>
+            </div>
+          </div>
+          <div class="rule-item">
+            <span class="rule-ico">⚡</span>
+            <div>
+              <strong>答对拆雷拿双倍</strong>
+              <p>10 块砖藏着 3 颗暗雷，答对就安全拆雷，宝石翻倍</p>
+            </div>
+          </div>
+          <div class="rule-item">
+            <span class="rule-ico">🛡️</span>
+            <div>
+              <strong>护盾兜底可修复</strong>
+              <p>答错踩到暗雷才掉 1 格护盾，下一题答对立刻回血</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <button class="btn-primary btn-xl" id="btn-start">开始探险 →</button>
+        </div>
+
+        <div class="hero-stats" id="home-stats"></div>
+      </section>
+    </main>
+
+    <!-- 页面 2：单元选择页 -->
+    <main class="view" id="view-units">
+      <div class="section-head">
+        <div>
+          <h2>选一块秘境开挖</h2>
+          <p class="muted">每个单元优先出没做过的新题，一局 10 题，进度自动保存。</p>
+        </div>
+        <div class="mode-bar">
+          <button class="btn-secondary" id="btn-wrong-mode">
+            🎯 只刷错题 <span class="pill-count" id="wrong-total-pill">0</span>
+          </button>
+          <button class="btn-secondary" id="btn-mix-mode">🎲 全册随机 10 题</button>
+          <label class="toggle-chip" title="开启后每题有15秒温和计时条，超时不扣分">
+            <input type="checkbox" id="toggle-timer">
+            <span>⏱️ 15秒冲刺</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="unit-grid" id="unit-grid"></div>
+    </main>
+
+    <!-- 页面 3：挖掘主游戏页 -->
+    <main class="view" id="view-game">
+      <div class="hud-bar">
+        <div class="hud-left">
+          <span class="hud-badge" id="hud-unit-label">第一单元</span>
+          <span class="hud-progress" id="hud-progress">已挖 0 / 10</span>
+        </div>
+        <div class="hud-stats">
+          <div class="hud-stat" title="本局挖出宝石">
+            <span class="hud-ico">💎</span>
+            <span class="hud-txt">宝石</span>
+            <span id="hud-gems">0</span>
+          </div>
+          <div class="hud-stat" title="尚未露面的暗雷数">
+            <span class="hud-ico">💣</span>
+            <span class="hud-txt">暗雷</span>
+            <span id="hud-mines">3</span>
+          </div>
+          <div class="hud-shields" id="hud-shields" title="护盾（答对可自动修复）"></div>
+        </div>
+      </div>
+
+      <div class="game-hint" id="game-hint">随便点一块没挖过的地砖开始！</div>
+
+      <div class="board-grid" id="board-grid" role="grid" aria-label="秘境地砖"></div>
+
+      <div class="board-footer">
+        <button class="btn-ghost" id="btn-restart-round">重新洗牌开局</button>
+      </div>
+    </main>
+
+    <!-- 页面 4：探险结算页 -->
+    <main class="view" id="view-summary">
+      <section class="summary-card">
+        <div class="summary-medal" id="summary-medal"></div>
+        <h2 class="summary-title" id="summary-title">探险完成！</h2>
+        <p class="summary-desc" id="summary-desc"></p>
+
+        <div class="summary-metrics">
+          <div class="metric-box">
+            <div class="metric-num" id="sum-gems">0</div>
+            <div class="metric-label">💎 挖出宝石</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-num" id="sum-defused">0</div>
+            <div class="metric-label">⚡ 成功拆雷</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-num" id="sum-wrong">0</div>
+            <div class="metric-label">📌 待聊错题</div>
+          </div>
+        </div>
+
+        <div class="summary-actions" id="summary-actions"></div>
+      </section>
+    </main>
+
+    <!-- 页面 5：博物图鉴柜 -->
+    <main class="view" id="view-badges">
+      <div class="section-head">
+        <div>
+          <h2>自然与文化图鉴柜</h2>
+          <p class="muted">每完成一个单元的一局探险，就会点亮一枚专属像素徽章。</p>
+        </div>
+        <button class="btn-secondary" id="btn-badges-back">回到选关</button>
+      </div>
+      <div class="badge-grid" id="badge-grid"></div>
+    </main>
+
+    <!-- 页面 6：家长看板 -->
+    <main class="view" id="view-parent">
+      <div class="section-head">
+        <div>
+          <h2>家长看板 · 今晚就聊这几题</h2>
+          <p class="muted">不看分数，只挑没踩稳的知识点。跟孩子口头聊完，点「已掌握」消掉，或者直接让他只考错题再来一局。</p>
+        </div>
+        <div class="mode-bar">
+          <button class="btn-primary" id="btn-parent-drill">🎯 让孩子只刷错题</button>
+          <button class="btn-secondary" id="btn-parent-back">返回游戏</button>
+        </div>
+      </div>
+
+      <section class="parent-section">
+        <div class="parent-section-head">
+          <h3>📌 今晚重点聊（待巩固错题：<span id="parent-wrong-count">0</span> 题）</h3>
+          <div class="filter-pills" id="parent-unit-filter"></div>
+        </div>
+        <div id="parent-wrong-list" class="wrong-list"></div>
+      </section>
+
+      <section class="parent-section">
+        <h3>📊 各单元复习进度</h3>
+        <div id="parent-unit-table" class="unit-progress-list"></div>
+      </section>
+
+      <section class="parent-section parent-tools">
+        <div class="parent-tool-box">
+          <h3>📥 扩充题库（导入试卷错题 JSON）</h3>
+          <p class="muted">以后拍完单元卷，可以把整理好的题目 JSON 粘在下面，直接并入对应单元题库，刷新不丢。</p>
+          <textarea id="import-json-input" rows="4" placeholder='粘贴题目数组，例如：[{"unit":1,"category":"字音与多音字","q":"...","options":["...","...","...","..."],"answer":0,"tip":"...","parentHint":"..."}]'></textarea>
+          <div class="tool-row">
+            <button class="btn-secondary" id="btn-import-json">导入新题</button>
+            <span class="muted" id="import-status"></span>
+          </div>
+        </div>
+        <div class="parent-tool-box">
+          <h3>🧹 进度管理</h3>
+          <p class="muted">换新学期或想重新刷一遍时，可以清空记录。已导入的自定义题库不会受影响。</p>
+          <div class="tool-row">
+            <button class="btn-danger-ghost" id="btn-clear-wrong">清空错题本</button>
+            <button class="btn-danger-ghost" id="btn-reset-all">重置全部进度</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 答题弹窗 -->
+    <div class="modal-backdrop hidden" id="quiz-modal" role="dialog" aria-modal="true" aria-labelledby="quiz-q">
+      <div class="quiz-dialog">
+        <div class="quiz-top">
+          <div class="quiz-tags">
+            <span class="q-tag" id="quiz-unit-tag">第 1 单元</span>
+            <span class="q-tag q-tag-cat" id="quiz-cat-tag">字音与多音字</span>
+          </div>
+          <span class="q-tile-num" id="quiz-tile-num">地砖 #01</span>
+        </div>
+
+        <div class="timer-track hidden" id="timer-track">
+          <div class="timer-fill" id="timer-fill"></div>
+        </div>
+        <div class="timer-note hidden" id="timer-note">时间到啦，慢慢想，不扣分～</div>
+
+        <h3 class="quiz-question" id="quiz-q"></h3>
+
+        <div class="options-list" id="options-list"></div>
+
+        <!-- 答题反馈区 -->
+        <div class="feedback-panel hidden" id="feedback-panel">
+          <div class="feedback-banner" id="feedback-banner"></div>
+          <p class="feedback-tip" id="feedback-tip"></p>
+          <button class="btn-primary btn-full" id="btn-continue">继续挖（回车）</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="data/questions.js?v=1.1"></script>
+  <script src="app.js?v=1.1"></script>
+</body>
+</html>
