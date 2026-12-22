@@ -789,13 +789,22 @@ button, input, textarea {
 }
 
 .quiz-question.is-long {
-  font-size: 16.5px;
+  margin: 6px 0 22px;
+  font-size: 17px;
   font-weight: 700;
-  line-height: 1.68;
+  line-height: 1.78;
   background: #FAF8F2;
   border-left: 4px solid var(--primary);
-  padding: 12px 14px;
+  padding: 14px 16px;
   border-radius: 8px;
+}
+
+.q-line {
+  display: block;
+}
+
+.q-line + .q-line {
+  margin-top: 7px;
 }
 
 .options-list {

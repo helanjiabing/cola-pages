@@ -1000,16 +1000,19 @@
       .replace(/"/g, '&quot;');
   }
 
-  // 把题干与选项里的【字】逐字渲染成带正下方居中圆点着重号的高亮字，并支持换行分段
+  // 把题干与选项里的【字】逐字渲染成带正下方居中圆点着重号的高亮字，并支持多行舒展排版
   function formatRichText(str) {
-    return escapeHtml(str)
-      .replace(/【([^】]+)】/g, (_, chars) => {
-        const inner = Array.from(chars)
-          .map(ch => `<span class="hl-char">${ch}</span>`)
-          .join('');
-        return `<span class="hl-word">${inner}</span>`;
-      })
-      .replace(/\n/g, '<br>');
+    const html = escapeHtml(str).replace(/【([^】]+)】/g, (_, chars) => {
+      const inner = Array.from(chars)
+        .map(ch => `<span class="hl-char">${ch}</span>`)
+        .join('');
+      return `<span class="hl-word">${inner}</span>`;
+    });
+    if (!html.includes('\n')) return html;
+    return html
+      .split('\n')
+      .map(line => `<span class="q-line">${line}</span>`)
+      .join('');
   }
 
   // 事件绑定
