@@ -188,6 +188,29 @@
     }
   }
 
+  function pruneStaleIds() {
+    const validIds = new Set(getAllQuestions().map(q => q.id));
+    if (validIds.size === 0) return;
+    let changed = false;
+    state.seenIds = state.seenIds.filter(id => {
+      const ok = validIds.has(id);
+      if (!ok) changed = true;
+      return ok;
+    });
+    state.masteredIds = state.masteredIds.filter(id => {
+      const ok = validIds.has(id);
+      if (!ok) changed = true;
+      return ok;
+    });
+    Object.keys(state.wrongMap).forEach(id => {
+      if (!validIds.has(id)) {
+        delete state.wrongMap[id];
+        changed = true;
+      }
+    });
+    if (changed) saveState();
+  }
+
   function getAllQuestions() {
     const base = Array.isArray(window.YUWEN_QUESTIONS) ? window.YUWEN_QUESTIONS : [];
     return base.concat(customQuestions);
@@ -552,7 +575,9 @@
     document.getElementById('quiz-unit-tag').textContent = `第 ${q.unit} 单元`;
     document.getElementById('quiz-cat-tag').textContent = q.category;
     document.getElementById('quiz-tile-num').textContent = `地砖 #${String(idx + 1).padStart(2, '0')}`;
-    document.getElementById('quiz-q').innerHTML = formatRichText(q.q);
+    const qEl = document.getElementById('quiz-q');
+    qEl.innerHTML = formatRichText(q.q);
+    qEl.classList.toggle('is-long', q.q.length > 68 || q.q.includes('\n'));
 
     const optList = document.getElementById('options-list');
     optList.innerHTML = '';
@@ -975,9 +1000,11 @@
       .replace(/"/g, '&quot;');
   }
 
-  // 把题干与选项里的【字】渲染成带下方圆点着重号的高亮字
+  // 把题干与选项里的【字】渲染成带下方圆点着重号的高亮字，并支持换行分段
   function formatRichText(str) {
-    return escapeHtml(str).replace(/【([^】]+)】/g, '<span class="hl-char">$1</span>');
+    return escapeHtml(str)
+      .replace(/【([^】]+)】/g, '<span class="hl-char">$1</span>')
+      .replace(/\n/g, '<br>');
   }
 
   // 事件绑定
@@ -1060,6 +1087,7 @@
   });
 
   // 初始化
+  pruneStaleIds();
   updateSoundBtn();
   showView('home');
 })();
