@@ -809,8 +809,8 @@ button, input, textarea {
   align-items: center;
   gap: 13px;
   width: 100%;
-  min-height: 54px;
-  padding: 12px 15px;
+  min-height: 56px;
+  padding: 13px 16px;
   background: #FFFFFF;
   border: 2px solid var(--border);
   border-radius: 10px;
@@ -818,7 +818,7 @@ button, input, textarea {
   text-align: left;
   font-size: 17px;
   font-weight: 700;
-  line-height: 1.45;
+  line-height: 1.65;
   cursor: pointer;
   transition: transform 0.08s ease, background 0.1s ease;
 }
@@ -1183,21 +1183,33 @@ button, input, textarea {
   margin-top: 8px;
 }
 
-/* 加点字着重号高亮 */
-.hl-char {
+/* 加点字着重号高亮（逐字正下方居中圆点，跨浏览器零偏移） */
+.hl-word {
   display: inline-block;
-  padding: 0 3px;
-  margin: 0 1px;
+  padding: 0 3px 3px;
+  margin: 0 2px;
   border-radius: 4px;
   background: #FFF0C2;
   color: #1B2822;
   font-weight: 900;
-  text-emphasis: dot;
-  text-emphasis-position: under;
-  -webkit-text-emphasis: dot;
-  -webkit-text-emphasis-position: under;
-  text-emphasis-color: #B94828;
-  -webkit-text-emphasis-color: #B94828;
+}
+
+.hl-char {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 2px;
+}
+
+.hl-char::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -2px;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #B94828;
 }
 
 /* 雷区难度条 */

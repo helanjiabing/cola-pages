@@ -1000,10 +1000,15 @@
       .replace(/"/g, '&quot;');
   }
 
-  // 把题干与选项里的【字】渲染成带下方圆点着重号的高亮字，并支持换行分段
+  // 把题干与选项里的【字】逐字渲染成带正下方居中圆点着重号的高亮字，并支持换行分段
   function formatRichText(str) {
     return escapeHtml(str)
-      .replace(/【([^】]+)】/g, '<span class="hl-char">$1</span>')
+      .replace(/【([^】]+)】/g, (_, chars) => {
+        const inner = Array.from(chars)
+          .map(ch => `<span class="hl-char">${ch}</span>`)
+          .join('');
+        return `<span class="hl-word">${inner}</span>`;
+      })
       .replace(/\n/g, '<br>');
   }
 
